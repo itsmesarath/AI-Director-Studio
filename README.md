@@ -1,5 +1,9 @@
 # AI Director Studio
 
+**[Download AI Director Studio for Windows x64 (.exe)](https://github.com/itsmesarath/AI-Director-Studio/releases/latest/download/AI-Director-Studio-Setup-x64.exe)** · [Installation steps](#install-on-windows) · [Release notes and checksum](https://github.com/itsmesarath/AI-Director-Studio/releases/latest)
+
+Windows 10 or 11 (64-bit) · 12.5 MB web installer · Internet required · 23 GB free for setup, plus space for models
+
 AI Director Studio is a local-first filmmaking workspace for **ComfyUI**. Turn a screenplay into a shot list, build a library of characters and sets, and carry approved frames from one shot into the next. Compare takes, inspect the references that produced them, then assemble the cut.
 
 You can also animate a scene directly in the browser with **AnimCode**. The starter scenes run without a GPU, model downloads, or an API key.
@@ -9,6 +13,23 @@ You can also animate a scene directly in the browser with **AnimCode**. The star
 *Golden passage, one of the editable examples included in the [scene library](web/ads/animcode_scenes.js).*
 
 [Try the preview](#try-the-preview) · [Install in ComfyUI](#install-in-comfyui) · [Build for Windows](#build-for-windows) · [Contribute](#development-and-tests)
+
+## Install on Windows
+
+1. **[Download the Windows installer](https://github.com/itsmesarath/AI-Director-Studio/releases/latest/download/AI-Director-Studio-Setup-x64.exe)** and open **AI-Director-Studio-Setup-x64.exe**. You can skip Git, Python and manual ComfyUI setup.
+2. Choose an empty folder on a local drive. Leave **Include Ollama for local AI** selected if you want to run the local director. Review the download list, tick the consent box and click **Install**.
+3. Choose **Open Studio** when installation finishes. The two local services can take a few minutes to start. You can reopen **AI Director Studio** from the Windows Start menu.
+4. Choose **New project** to try the editor. For AI generation, open **Model Center** and install the models you want. Start with one task, such as still images or narration.
+
+Setup needs .NET Framework 4.8 and downloads about **6.21 GB** with Ollama or **4.47 GB** without it. It may prompt for Microsoft WebView2 or Visual C++ runtimes. Allow additional space for models and projects. A full set of common local models can take about 73 GB more. For GPU rendering, use a compatible NVIDIA card with an up-to-date driver.
+
+> **The installer is unsigned.** Windows may display an unknown-publisher warning. Download from this project's [GitHub Releases](https://github.com/itsmesarath/AI-Director-Studio/releases/latest). To check the file, run the following command from your download folder in PowerShell and compare the result with the [published SHA-256](https://github.com/itsmesarath/AI-Director-Studio/releases/latest/download/AI-Director-Studio-Setup-x64.exe.sha256).
+
+~~~powershell
+Get-FileHash .\AI-Director-Studio-Setup-x64.exe -Algorithm SHA256
+~~~
+
+If a download is interrupted, retry in the same folder. The installed version uses local ports 18188 and 18189. **Studio maintenance** in the Start menu lets you stop the services or repair the installation. Back up the entire **Data** folder before moving or upgrading Studio.
 
 ## What you can do
 
@@ -96,14 +117,15 @@ dotnet publish DirectorDesktop/Director.csproj -c Release --no-restore -o "./AI 
 
 The build copies the web interface into the output directory. Rebuild after changing the interface and restart ComfyUI after changing Python code. Closing the window leaves the backend and queued work running.
 
-This repository distributes source. The [installer scripts](DirectorDesktop/Installer/) are for maintainers with a separate packaging workspace, third-party node sources, wheels, headers and runtime files. The desktop build above works independently of that packaging step.
+For the ready-to-run Windows installer, see [Releases](https://github.com/itsmesarath/AI-Director-Studio/releases/latest). The [installer scripts](DirectorDesktop/Installer/) are for maintainers with a separate packaging workspace, third-party node sources, wheels, headers and runtime files. Pass the packaging workspace to the build script with `-DependenciesRoot`. The desktop build above works independently of that packaging step.
 
 ## Projects and privacy
 
+- On Windows, the installer keeps projects in `Data/video/user/default/ai_director_studio/projects/` under your installation folder.
 - The preview stores data under `--root`. The ComfyUI installation normally stores projects under `ComfyUI/user/default/ai_director_studio/projects/`. Older Continuity Studio files live separately in `user/default/continuity_studio/`.
 - Back up whole project folders, including media and version records. Keep projects, provider settings, authorization records and model weights outside Git.
 - Run the services on a trusted local machine. Keep the ports private. Only run AnimCode scripts and custom nodes you trust.
-- No model weights, API keys, personal model permissions, production films or prebuilt Windows installers are included.
+- The source and installer exclude model weights, API keys, personal model permissions and production films.
 
 ## Guides
 

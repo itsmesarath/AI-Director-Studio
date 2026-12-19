@@ -4,7 +4,8 @@ from pathlib import Path
 here=Path(__file__).resolve().parent
 root=here.parents[1]
 dist=Path(sys.argv[1])
-nodes=root/'ComfyUI/ComfyUI/custom_nodes'
+dependencies=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else root
+nodes=dependencies/'ComfyUI/ComfyUI/custom_nodes'
 studio=root
 prefix='video/ComfyUI/custom_nodes/'
 asset=prefix+'ComfyUI-ContinuityStudio/'
@@ -37,15 +38,18 @@ def tree(folder,where,extensions):
 with zipfile.ZipFile(w,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
     for pattern in ('cs_*.py','nodes.py','__init__.py','gpu_lane.py','NOTICE','LICENSE'):
         for p in studio.glob(pattern): add(p,asset+p.name)
-    for folder in ('ads','vendor','director','templates','engines','engines_image','web'):
+    for folder in ('ads','vendor/screenplay_tools','director','templates','engines','engines_image','web'):
         tree(studio/folder,asset+folder+'/',{'.py','.md','.json','.js','.mjs','.css','.html','.txt'})
     add(studio/'ads/vendor/depth_anything_3/LICENSE',asset+'ads/vendor/depth_anything_3/LICENSE')
+    add(studio/'vendor/__init__.py',asset+'vendor/__init__.py')
     add(studio/'vendor/screenplay_tools/LICENSE',asset+'vendor/screenplay_tools/LICENSE')
     add(studio/'ads/tidelands/coast.glsl',asset+'ads/tidelands/coast.glsl')
+    tide=nodes/'ComfyUI-ContinuityStudio/vendor/tidegl313'
+    tree(tide,asset+'vendor/tidegl313/',{'.py','.txt'})
     for lib in ('moderngl/mgl.cp313-win_amd64.pyd','glcontext/wgl.cp313-win_amd64.pyd',
                 'moderngl-5.13.0.dist-info/licenses/LICENSE','glcontext-3.2.0.dist-info/licenses/LICENSE'):
-        add(root/'vendor/tidegl313'/lib,asset+'vendor/tidegl313/'+lib)
-    add(studio/'audio_runners/ads_kokoro.py',asset+'audio_runners/ads_kokoro.py')
+        add(tide/lib,asset+'vendor/tidegl313/'+lib)
+    tree(studio/'audio_runners',asset+'audio_runners/',{'.py'})
     for folder in ('ComfyUI-piFlow','ComfyUI-Spark-H3'):
         node=nodes/folder
         for p in sorted(node.glob('*.py')):
@@ -56,11 +60,11 @@ with zipfile.ZipFile(w,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
     spark=nodes/'ComfyUI-Spark-H3'
     add(spark/'spark_h3_build.json',prefix+spark.name+'/spark_h3_build.json')
     add(next((spark/'wheelhouse').glob('spark_h3_kitchen-0.2.37+*win_amd64.whl')),'spark.whl')
-    python=root/'ComfyUI/python_embeded'
+    python=dependencies/'ComfyUI/python_embeded'
     tree(python/'include','video/python_embeded/include/',{'.h'})
     for f in ('python3.lib','python313.lib'):add(python/'libs'/f,'video/python_embeded/libs/'+f)
     add(python/'LICENSE.txt','Licenses/CPython.txt')
-    promptor=root/'h3_promptor/ComfyUI-MiniMax-H3-Promptor'
+    promptor=dependencies/'h3_promptor/ComfyUI-MiniMax-H3-Promptor'
     tree(promptor/'templates','Promptor/templates/',{'.txt'})
     add(promptor/'LICENSE','Promptor/LICENSE')
     desktop=dist/'Desktop'
@@ -70,7 +74,7 @@ with zipfile.ZipFile(w,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
         if name.startswith(asset+'web/ads/'):
             z.writestr('Desktop/Studio/'+name.split('/web/ads/')[1],z.read(name))
     for f in ('LICENSE.txt','NOTICE.txt'):
-        add(root/'StudioChecks/nuget/microsoft.web.webview2/1.0.4402.50'/f,'Licenses/WebView2-'+f)
+        add(dependencies/'StudioChecks/nuget/microsoft.web.webview2/1.0.4402.50'/f,'Licenses/WebView2-'+f)
     add(here/'packages.lock','Licenses/packages.lock')
     add(here/'Getting started.txt','Getting started.txt')
     print(len(z.namelist()),'payload files')
