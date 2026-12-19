@@ -9,6 +9,7 @@ def endpoints(root, project, raw):
     if not isinstance(raw,list) or len(raw)!=2:
         raise ValueError("Choose two poses.")
     ends = []
+    size = None
     for side in raw:
         if not isinstance(side,dict) or not isinstance(side.get("file"),str):
             raise ValueError("Choose a pose image.")
@@ -18,9 +19,9 @@ def endpoints(root, project, raw):
         with Image.open(path) as im:
             if min(im.size)<32 or im.width*im.height>20000000 or max(im.size)>6*min(im.size):
                 raise ValueError("Use stills up to 20 megapixels with matching framing.")
-            if ends and abs((im.width/im.height)/(size[0]/size[1])-1)>.02:
+            if size is not None and abs((im.width/im.height)/(size[0]/size[1])-1)>.02:
                 raise ValueError("Match the aspect ratio of both poses.")
-            if not ends:
+            if size is None:
                 size = tuple(round(n*min(1,2048/max(im.size))) for n in im.size)
         rows = side.get("actors")
         if not isinstance(rows,list) or not 1<=len(rows)<=6:
@@ -40,6 +41,7 @@ def endpoints(root, project, raw):
 
 
 def generate(root,b,runner):
+    from PIL import Image
     from . import project as P, animcode as A, animcode_character as C, animcode_separation as S, vision26
     if b.get("confirm")!="INBETWEEN":
         raise ValueError("Review and confirm the inbetween drawings.")
@@ -55,10 +57,21 @@ def generate(root,b,runner):
     with tempfile.TemporaryDirectory() as work:
         result = vision26.invoke(dict(action="animcode_between",ends=ends,size=size,
                                       times=times,folder=work),runner)
-        masks = result["masks"]
+        masks = result.get("masks") if isinstance(result,dict) else None
         left,right = [e["actors"] for e in ends]
-        if len(masks)!=n or any(len(row)!=len(left) for row in masks):
+        if (not isinstance(masks,list) or len(masks)!=n
+                or any(not isinstance(row,list) or len(row)!=len(left) for row in masks)
+                or not isinstance(result.get("device"),str)):
             raise ValueError("Incomplete pose sequence. Check both drawings.")
+        # Validate the whole worker response before copying anything into the project.
+        for i in range(n):
+            try:
+                with Image.open(Path(work)/f"{i}.png",formats=["PNG"]) as im:
+                    if im.size != size:
+                        raise ValueError("Incomplete pose sequence. Unexpected frame size.")
+                    im.load()
+            except (OSError, SyntaxError) as exc:
+                raise ValueError("Incomplete pose sequence. A drawing is missing or damaged.") from exc
         frames = []
         for t,matte in zip(times,masks):
             cast = []

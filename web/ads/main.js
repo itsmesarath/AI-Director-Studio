@@ -99,6 +99,7 @@ const media = (rel, w) => `/ads/api/media?project=${encodeURIComponent(S.name)}&
 // A note with a button raised inside a project belongs to that project (its button acts on ids of that film): it is
 // marked with the project's name, and it goes when the project is left.
 function toast(text, kind, action) {
+  if (!S.root) return;
   kind = noteKind(text, kind);  // Don't change it is the owner's choice: never shown as a fault
   const box = S.root.querySelector(".ads-toasts");
   const stays = toastStays(kind, action);
@@ -761,26 +762,28 @@ async function readJobs(name) {
 async function syncRuns() {
   if (S.view !== "app") return stopWatching();
   if (S.paused || S.syncing) return;
+  const visit = S.visit;
   S.syncing = true;
-  try { await look(S.name); }
-  catch (e) { return unanswered(e); }  // a read that failed: counted, and read again on the next tick. No run is touched.
-  finally { S.syncing = false; }
+  try { await look(S.name, visit); }
+  catch (e) { if (visit === S.visit && S.view === "app") unanswered(e); return; }
+  finally { if (visit === S.visit) S.syncing = false; }
+  if (visit !== S.visit) return;
   // `asked` still set: a press started a run while this look was out, so the list read here may not hold it yet
   if (S.view === "app" && S.data && !S.asked && !going(S.data.production) && !going(S.data.clip_queue) && !keepWatching(S.runs, S.data.making, S.data.directing, awaited())) stopWatching();
 }
 // A paid plan is being written and this page is not the one that asked for it (the page was opened again meanwhile):
 // the page looks now and then, so the plan is offered when it arrives. The page that asked hears from its own request.
 const awaited = () => !!(S.data && S.data.planning && !S.planOut);
-async function look(name) {
-  const left = () => S.name !== name || S.view !== "app";  // the project was left while a request was out
+async function look(name, visit) {
+  const left = () => S.visit !== visit || S.name !== name || S.view !== "app";
   let news = null, heard = false, read = false;
   // The run list is read when a run is known to be out, and once whenever a press on this page has just started one
   // (`asked`): the page learns of its own new run from this read. Without it the run would never be watched.
   if (S.asked || active().length || going(S.data.production) || going(S.data.clip_queue) || going(S.data.making) || !S.known || S.fails) {
     const asked = S.asked;
     const j = await post("/ads/api/runs/sync", { name });
-    if (asked) S.asked = false;
     if (left()) return;
+    if (asked) S.asked = false;
     // by id, not by what this request collected: Make all's line, or another tab, may have collected the run first
     news = runChanges(S.known ? S.runs : null, j.runs);
     S.runs = j.runs; S.live = j.live || {}; S.held = j.held || []; S.known = true; heard = true;
@@ -795,11 +798,13 @@ async function look(name) {
   if (!(news && news.changed) && !read && awaited()) {
     S.planTick += 1;
     if (S.planTick % 4 === 0) {  // every five seconds or so: a read of the project, nothing else
+      const request = ++reads;
       const data = await get("/ads/api/project?name=" + encodeURIComponent(name));
       if (left()) return;
       heard = true;
       if (!data.planning) {  // it ended while nobody was waiting for the answer: say where the plan is, once
-        show(data); read = true;
+        if (!show(data, request)) return;
+        read = true;
         toast(arrivedWord(data.plan_waiting), data.plan_waiting ? "info" : "bad", data.plan_waiting ? ["Look at the plan", () => { setTab("story"); openHeld(ctx); }] : null);
       }
     }
@@ -852,19 +857,30 @@ function watchRuns() {
 }
 function nextLook() { const now = Date.now(); S.timer = setTimeout(lookAgain, pollEvery(now - (S.watchFrom || 0), now - (S.changedAt || 0))); }
 async function lookAgain() {
+  const visit = S.visit;
   S.timer = true;
-  try { await syncRuns(); } finally { if (S.timer === true) nextLook(); }  // stopped meanwhile: S.timer is null, and nothing is read again
+  try { await syncRuns(); } finally { if (S.visit === visit && S.timer === true) nextLook(); }
 }
 function stopWatching() { clearTimeout(S.timer); S.timer = null; paintRun(); }
+// Job status can change without advancing the manifest revision.
+let reads = 0, lastShown = 0;
 async function reload() {
-  const name = S.name;
+  if (S.view !== "app") return;
+  const request = ++reads;
+  const {name, visit} = S;
+  const left = () => S.visit !== visit || S.view !== "app" || S.name !== name;
   let data;
-  try { data = await get("/ads/api/project?name=" + encodeURIComponent(name)); } catch (e) { return toast(e.message, "bad"); }
-  if (S.name !== name || S.view !== "app") return;  // the project was left while the request was out
-  show(data);
+  try { data = await get("/ads/api/project?name=" + encodeURIComponent(name)); }
+  catch (e) { if (!left() && request > lastShown) toast(e.message, "bad"); return; }
+  if (!left()) show(data, request);
 }
 // The project as it was just read, put on the page: the header, the rail, the work area and the inspector.
-function show(data) {
+function show(data, request) {
+  const current = S.data?.project;
+  if (current && current.created === data.project.created) {
+    if (current.rev > data.project.rev || (current.rev === data.project.rev && request < lastShown)) return false;
+  } else if (request < lastShown) return false;
+  lastShown = Math.max(lastShown, request);
   // a line or a job that was working on the page as it stood: its end can arrive here, with any read of the project
   const was = S.data ? JOBS.filter((kind) => going(S.data[kind])) : [];
   S.data = data;
@@ -876,6 +892,7 @@ function show(data) {
   tellJobs();
   for (const kind of was) ended(kind, data[kind]);
   if (!S.timer && (going(data.production) || going(data.clip_queue) || keepWatching(S.runs, data.making, data.directing, awaited()))) watchRuns();
+  return true;
 }
 // Plan with AI tells the page when its paid request goes out and when it is back. While it is out the Story page says
 // so and offers no second plan; when it is back the project is read again, so a plan that waits is offered there.
@@ -919,30 +936,54 @@ function setTab(id) {
   if (S.sel && ((id === "library") !== (S.sel.kind === "item"))) S.sel = null;  // a selection belongs to its own workspace
   render();
 }
+// A selection takes effect only once both reads belong to the latest navigation.
+let navigation = 0;
 async function go(view) {
+  const request = ++navigation;
   closeLayers(); S.page = null;
-  if (view === "projects") { leaving(); stopWatchingQuiet(); S.root.querySelectorAll(".ads-toast[data-project]").forEach((x) => x.remove()); S.view = "projects"; S.name = null; S.data = null; S.sel = null; try { const j = await get("/ads/api/projects"); S.projects = j.projects; S.studioBin = j.studio_bin || 0; } catch (e) { S.projects = []; toast(e.message, "bad"); } }
+  if (view === "projects") {
+    leaving(); stopWatchingQuiet();
+    S.root.querySelectorAll(".ads-toast[data-project]").forEach((x) => x.remove());
+    S.view = "projects"; S.name = null; S.data = null; S.sel = null;
+    try {
+      const j = await get("/ads/api/projects");
+      if (request !== navigation) return;
+      S.projects = j.projects; S.studioBin = j.studio_bin || 0;
+    } catch (e) {
+      if (request !== navigation) return;
+      S.projects = []; toast(e.message, "bad");
+    }
+  }
   render();
+  return request;
 }
 async function openProject(name) {
-  let opened = false;
-  leaving();
+  if (!S.root) return;
+  const request = ++navigation;
   closeCardMenus();
   S.root.querySelectorAll(".ads-toast[data-studio-entry]").forEach((x) => x.remove());  // a whole film's Undo belongs to the Projects page
-  try { S.data = await get("/ads/api/project?name=" + encodeURIComponent(name)); S.name = name; S.view = "app"; S.sel = null;
-    Object.assign(shotUi, { shot: null, still: null, take: null, makeClip: null, makeStill: null, openLayout: null });
-    S.castId = null; S.filmCheck = null; S.assistant = null; S.creative = null; S.directorTab = "Command Center"; S.filter = S.libKind = "all"; S.folder = S.page = S.review = S.rkeys = null;
-    S.tab = S.data.project.scenes.length ? "board" : "story"; S.seen = {}; opened = true;
-    S.desk = {};
-    if (S.desktop) S.page = "director";
-    if (S.desktop) try { localStorage.setItem("ads.desktop.project", name); } catch {}
-    S.known = false; S.fails = 0; S.held = []; S.planOut = false; S.visit = (S.visit || 0) + 1;
-    S.runs = (await get("/ads/api/runs?name=" + encodeURIComponent(name))).runs; S.live = {}; S.known = true; }  // the first read: nothing in it is news
-  catch (e) { toast(e.message, "bad"); }
+  let data, runs, runsError;
+  try { data = await get("/ads/api/project?name=" + encodeURIComponent(name)); }
+  catch (e) { if (request === navigation) toast(e.message, "bad"); return; }
+  if (request !== navigation) return;
+  try { runs = (await get("/ads/api/runs?name=" + encodeURIComponent(name))).runs; }
+  catch (e) { runsError = e; }
+  if (request !== navigation) return;
+  leaving(); stopWatchingQuiet();
+  S.data = data; S.name = name; S.view = "app"; S.sel = null;
+  Object.assign(shotUi, { shot: null, still: null, take: null, makeClip: null, makeStill: null, openLayout: null });
+  S.castId = null; S.filmCheck = null; S.assistant = null; S.creative = null; S.directorTab = "Command Center"; S.filter = S.libKind = "all"; S.folder = S.page = S.review = S.rkeys = null;
+  S.tab = S.data.project.scenes.length ? "board" : "story"; S.seen = {};
+  S.desk = {};
+  if (S.desktop) S.page = "director";
+  if (S.desktop) try { localStorage.setItem("ads.desktop.project", name); } catch {}
+  S.visit = (S.visit || 0) + 1;
+  S.runs = runs || []; S.known = !runsError;
   render();
-  if (opened) cameBack(name);  // a line or a job that ended while this project was not on the page
-  if (opened) filmOpened(ctx);  // a film an earlier Studio planned: said once, with the list one press away (film.js)
-  if (S.view === "app" && S.data && (going(S.data.production) || going(S.data.clip_queue) || keepWatching(S.runs, S.data.making, S.data.directing, awaited()))) watchRuns();  // a run, a line, a job or a plan that is still being worked on
+  if (runsError) toast(runsError.message, "bad");
+  cameBack(name);
+  filmOpened(ctx);
+  if (runsError || going(data.production) || going(data.clip_queue) || keepWatching(S.runs, data.making, data.directing, awaited())) watchRuns();
 }
 function workBody(animate) {
   if (S.page === "studio") return studioView(ctx);
@@ -1079,6 +1120,7 @@ function onResize() {
 
 function stopWatchingQuiet() { clearTimeout(S.timer); S.timer = null; S.runSig = null; S.asked = false; S.runs = []; S.live = {}; S.held = []; S.planOut = false; S.known = false; S.fails = 0; S.syncing = false; S.silentNote?.remove(); S.silentNote = null; }
 function close() {
+  ++navigation;
   S.root?.querySelector(".ac-work")?.dispose?.();
   stopWatchingQuiet();
   window.removeEventListener("keydown", onKey, true);
@@ -1086,6 +1128,7 @@ function close() {
   if (S.root) [...KEY_EVENTS, ...CLIP_EVENTS].forEach((type) => S.root.removeEventListener(type, stopKey));
   CLIP_EVENTS.forEach((type) => window.removeEventListener(type, stopOutside, true));
   S.root?.remove(); S.root = null; S.workKey = null;
+  S.view = S.name = S.data = S.sel = null;
   S.onclose?.();
 }
 
@@ -1126,7 +1169,7 @@ export async function open(opts = {}) {
   window.addEventListener("keydown", onKey, true);
   window.addEventListener("resize", onResize);
   S.root.append(h("header", { cls: "ads-header" }), h("div", { cls: "ads-main" }, h("main", { cls: "ads-work ads-scroll" }), h("div", { cls: "ads-toasts", "aria-live": "polite" })));
-  await go("projects");
+  if (await go("projects") !== navigation) return api;
   let project = opts.project;
   if (!project && S.desktop) {
     const saved = localStorage.getItem("ads.desktop.project");

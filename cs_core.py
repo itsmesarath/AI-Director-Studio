@@ -181,13 +181,34 @@ def save_project(project, path=None, backup=True):
         bdir = os.path.join(os.path.dirname(path), "backups")
         os.makedirs(bdir, exist_ok=True)
         stamp = _dt.datetime.now().strftime("%Y%m%d_%H%M%S")
-        shutil.copy2(path, os.path.join(bdir, f"{os.path.splitext(os.path.basename(path))[0]}_{stamp}.json"))
+        prefix = os.path.join(bdir, f"{os.path.splitext(os.path.basename(path))[0]}_{stamp}")
+        candidate = prefix + ".json"
+        suffix = 1
+        while True:
+            try:
+                target = open(candidate, "xb")
+                break
+            except FileExistsError:
+                suffix += 1
+                candidate = f"{prefix}_{suffix}.json"
+        try:
+            with target, open(path, "rb") as source:
+                shutil.copyfileobj(source, target)
+        except BaseException:
+            os.remove(candidate)
+            raise
     clean = {k: v for k, v in project.items() if not k.startswith("_")}
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(clean, f, indent=2, ensure_ascii=False)
-    os.replace(tmp, path)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(clean, f, indent=2, ensure_ascii=False)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
     project["_path"] = path
     project["_dir"] = os.path.dirname(path)
     return path

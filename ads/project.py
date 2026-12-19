@@ -41,7 +41,8 @@ def check_name(name):
 def new(name, title="", aspect="9:16", fps=24):
     check_name(name)
     return {"schema": SCHEMA, "name": name, "title": title or name, "aspect": aspect, "fps": int(fps), "rev": 0,
-            "created": _now(), "updated": _now(),
+            # Editors and background jobs use this timestamp to distinguish same-name films.
+            "created": _dt.datetime.now().isoformat(timespec="microseconds"), "updated": _now(),
             "text": {"style": "", "places": {}, "lights": {}},
             "library": {}, "scenes": [], "shots": {}, "cut": {}, "settings": {}}
 
@@ -144,20 +145,25 @@ def save(root, p):
     short leaves the project as it was."""
     d = folder(root, p["name"])
     path = os.path.join(d, "project.json")
-    os.makedirs(os.path.join(d, "media"), exist_ok=True)
     with locked(root, p["name"]):  # the check and the rename are one step: two savers cannot both pass the check
         if os.path.isfile(path):
             try:
-                on_disk = json.loads(_read(path)).get("rev", 0)
+                current = json.loads(_read(path))
+                on_disk = current.get("rev", 0)
             except (ValueError, AttributeError):
                 raise ValueError(_unreadable(d, p["name"]) + " Nothing was saved over it.") from None
+            if current.get("schema") != SCHEMA or current.get("created") != p.get("created"):
+                raise Conflict(f"{p['name']} has been replaced. Reopen the project before saving.")
             if on_disk != p.get("rev", 0):
                 raise Conflict(f"{p['name']} was saved elsewhere (revision {on_disk}); this copy is revision {p.get('rev', 0)}. Reload before saving.")
             bdir = os.path.join(d, "backups")
             os.makedirs(bdir, exist_ok=True)
             last = max((os.path.getmtime(os.path.join(bdir, x)) for x in os.listdir(bdir)), default=0)
             if _dt.datetime.now().timestamp() - last > BACKUP_EVERY_S:
-                shutil.copy2(path, os.path.join(bdir, f"project_rev{on_disk:05d}_{_dt.datetime.now():%Y%m%d_%H%M%S}.json"))
+                _backup_manifest(path, bdir, on_disk)
+        elif p.get("rev", 0):
+            raise Conflict(f"{p['name']} is no longer here. Reopen the project before saving.")
+        os.makedirs(os.path.join(d, "media"), exist_ok=True)
         # made_with: the Studio that wrote this file, so a later Studio can tell which of its changes a film has not had (upgrade.py)
         out = dict(p, rev=int(p.get("rev", 0)) + 1, updated=_now(), made_with=VERSION)  # p itself moves on only once the file is in place
         _sweep(d)
@@ -190,10 +196,33 @@ def backup(root, name):
             raise ValueError(_unreadable(d, name) + " Nothing was changed.") from None
         bdir = os.path.join(d, "backups")
         os.makedirs(bdir, exist_ok=True)
-        fname = f"project_rev{rev:05d}_{_dt.datetime.now():%Y%m%d_%H%M%S}.json"
-        shutil.copy2(path, os.path.join(bdir, fname))
-        os.utime(os.path.join(bdir, fname), None)  # dated now: copy2 keeps the project file's own time, and save() reads the newest copy's
-    return "backups/" + fname
+        return _backup_manifest(path, bdir, rev)
+
+
+def _backup_manifest(path, bdir, rev):
+    # Use the time of the copy, even when the previous edit was months ago.
+    prefix = f"project_rev{rev:05d}_{_dt.datetime.now():%Y%m%d_%H%M%S}"
+    suffix = 0
+    while True:
+        fname = prefix + (f"_{suffix:05d}" if suffix else "") + ".json"
+        if _copy_new(path, os.path.join(bdir, fname)):
+            return "backups/" + fname
+        suffix += 1
+
+
+def _copy_new(src, dst):
+    """Reserve a new name before copying. Only the writer that created it can clean it up."""
+    try:
+        target = open(dst, "xb")
+    except FileExistsError:
+        return False
+    try:
+        with target, open(src, "rb") as source:
+            shutil.copyfileobj(source, target, 1024 * 1024)
+    except BaseException:
+        os.remove(dst)
+        raise
+    return True
 
 
 def _sweep(d, older_s=3600):
@@ -316,15 +345,15 @@ def _store(root, p, src, rel_dir, stem, n):
     d = os.path.join(media, rel_dir)
     real = lambda x: os.path.normcase(os.path.realpath(x))
     odd = any(c == ":" or ord(c) < 32 for c in rel_dir + stem)
-    if odd or not real(d).startswith(real(media) + os.sep) or os.path.dirname(real(os.path.join(d, stem + "0"))) != real(d):
-        # the one guard for every caller: an id that came from outside (an imported file) must not lead out of the project
-        raise ValueError(f"{rel_dir}/{stem} is not a place inside this project's media folder. Nothing was copied.")
-    os.makedirs(d, exist_ok=True)
+    with locked(root, p["name"]):
+        # On Windows the resolved path can change as a concurrent import creates the directory.
+        if odd or not real(d).startswith(real(media) + os.sep) or os.path.dirname(real(os.path.join(d, stem + "0"))) != real(d):
+            raise ValueError(f"{rel_dir}/{stem} is not a place inside this project's media folder. Nothing was copied.")
+        os.makedirs(d, exist_ok=True)
     while True:
         rel = f"media/{rel_dir}/{stem}{n:03d}{ext}"
         dst = os.path.join(folder(root, p["name"]), rel)
-        if not os.path.exists(dst):
-            shutil.copy2(src, dst)
+        if _copy_new(src, dst):
             return rel, n
         n += 1
 

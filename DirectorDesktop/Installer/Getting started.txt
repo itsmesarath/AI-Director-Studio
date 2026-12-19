@@ -1,4 +1,4 @@
-AI Director Studio   /   Windows 1.61.1
+AI Director Studio   /   Windows 1.61.2
 
 Open AI Director Studio from Start. On first launch the two local services may need a few minutes. Choose Model Center on the first film screen or under Settings. Choose only the packages you need and review their terms before approving each download.
 
@@ -16,7 +16,7 @@ Setup keeps Studio data in Data beside Runtime. Projects are under Data\video\us
 Repair restores the program files. Windows Settings > Apps > Installed apps can remove the application. Projects, model downloads, user preferences and shared Microsoft runtimes are retained.
 
 Sources and notices
-https://github.com/itsmesarath/AI-Director-Studio/tree/v1.61.1
+https://github.com/itsmesarath/AI-Director-Studio/tree/v1.61.2
 See Licenses\packages.lock for runtime sources, versions and hashes. The setup downloads third-party runtimes from the listed publishers. CPython and WebView2 notices are under Licenses. ComfyUI, piFlow, Spark-H3 and Studio notices are included in their respective folders.
 https://github.com/Comfy-Org/ComfyUI
 https://github.com/Lakonik/ComfyUI-piFlow

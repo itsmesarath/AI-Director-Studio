@@ -66,3 +66,21 @@ def test_incomplete_worker_writes_no_media(tmp_path,setup,monkeypatch):
     with pytest.raises(ValueError,match="Incomplete"):
         B.generate(tmp_path,b,None)
     assert not (media/"animcode").exists()
+
+
+@pytest.mark.parametrize("bad_frame", [None, "bad-size", "broken"])
+def test_worker_frames_validated_before_storing_any(tmp_path,setup,monkeypatch,bad_frame):
+    b,media=setup
+    def worker(job,runner):
+        for i in [0,2]:
+            Image.new("RGB",job["size"]).save(Path(job["folder"])/f"{i}.png")
+        other=Path(job["folder"])/"1.png"
+        if bad_frame=="bad-size":
+            Image.new("RGB",(2,2)).save(other)
+        elif bad_frame=="broken":
+            other.write_bytes(b"partial")
+        return {"device":"cpu","masks":[[b["ends"][0]["actors"][0]["cut"]]]*3}
+    monkeypatch.setattr(vision26,"invoke",worker)
+    with pytest.raises(ValueError,match="Incomplete"):
+        B.generate(tmp_path,b,None)
+    assert not (media/"animcode").exists()

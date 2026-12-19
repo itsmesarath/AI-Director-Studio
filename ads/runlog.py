@@ -26,8 +26,14 @@ def _append(root, name, rec):
     line = json.dumps(rec, ensure_ascii=False) + "\n"
     for i in range(PR.TRIES):  # Windows refuses the file for the moment another program has it: the same line, tried again
         try:
-            with open(_path(root, name), "a", encoding="utf-8") as f:
-                f.write(line)
+            with PR.locked(root, name), open(_path(root, name), "a+b") as f:
+                # Preserve a torn final record, but never join the next event to it.
+                prefix = b""
+                if f.seek(0, os.SEEK_END):
+                    f.seek(-1, os.SEEK_END)
+                    if f.read(1) != b"\n":
+                        prefix = b"\n"
+                f.write(prefix + line.encode("utf-8"))
             return rec
         except PermissionError:
             if i == PR.TRIES - 1:
@@ -72,9 +78,11 @@ def _fold(path):
             if not isinstance(e, dict) or not isinstance(e.get("id"), str):
                 continue
             if e.get("ev") == "start":
+                if e["id"] in runs:
+                    continue  # a repeated start cannot reset progress or duplicate the run
                 runs[e["id"]] = {k: v for k, v in e.items() if k != "ev"}
                 order.append(e["id"])
-            elif e["id"] in runs:
+            elif e.get("ev") == "event" and e["id"] in runs:
                 runs[e["id"]].update({k: v for k, v in e.items() if k not in ("ev", "id", "at")}, updated=e.get("at"))
     return [runs[i] for i in order]
 

@@ -5,6 +5,7 @@ from statistics import median
 from PIL import Image, ImageOps
 from . import sequence as SQ, visual_refs as VR, vision26
 from . import character_views as MV
+from .pixels import pixels
 
 # Keep the original rig's look when opening a project created before reconstruction.
 VOLUME = dict(
@@ -145,7 +146,7 @@ def complexion(im, box, suggested):
             continue
         swatches.extend(
             px
-            for px in im.crop(rect).resize((12, 12)).getdata()
+            for px in pixels(im.crop(rect).resize((12, 12)))
             if px[0] > px[1] + 6 and px[0] > px[2] + 12 and px[0] > 48
         )
     if len(swatches) < 85:

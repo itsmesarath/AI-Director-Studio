@@ -7,6 +7,7 @@ import re
 from PIL import Image
 
 from . import agent_recovery, art_direction as art, sequence as SQ
+from .pixels import pixels
 
 VERSION = "creative-supervision-3"
 AXES = {
@@ -76,7 +77,7 @@ def frame_swatches(image):
     with Image.open(io.BytesIO(base64.b64decode(image))) as src:
         rgb = src.convert("RGB")
         rgb.thumbnail((96, 96), Image.Resampling.BOX)
-        tones = sorted(rgb.getdata(), key=lambda c: 299*c[0]+587*c[1]+114*c[2])
+        tones = sorted(pixels(rgb), key=lambda c: 299*c[0]+587*c[1]+114*c[2])
     samples = []
     for pct in (10, 50, 90):
         start = len(tones)*(pct-5)//100

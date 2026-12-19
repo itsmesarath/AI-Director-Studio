@@ -114,14 +114,17 @@ def projects(root):
 
 
 def create(root, name, title="", aspect="9:16"):
-    if PR.exists(root, name):
-        raise FileExistsError(f"a project called {name} already exists")
-    PR.check_name(name)
-    stopped = _stopped_copy(root, name)
-    if stopped:  # its folder holds another film's pictures: a new project there would take them for its own
-        raise FileExistsError(f"A copy of {stopped} called {name} was started and did not finish: its folder is still there. "
-                              f"Make that copy again under the same name to finish it, or choose another name for the new project.")
-    return PR.save(root, PR.new(name, title=title, aspect=aspect))
+    with PR.locked(root, name):
+        if PR.exists(root, name):
+            raise FileExistsError(f"a project called {name} already exists")
+        stopped = _stopped_copy(root, name)
+        if stopped:
+            raise FileExistsError(f"A copy of {stopped} called {name} was started and did not finish: its folder is still there. "
+                                  f"Make that copy again under the same name to finish it, or choose another name for the new project.")
+        folder = PR.folder(root, name)
+        if os.path.isdir(folder) and os.listdir(folder):
+            raise FileExistsError(f"{name} already contains files. Restore the project or choose another name.")
+        return PR.save(root, PR.new(name, title=title, aspect=aspect))
 
 
 # ---------------------------------------------------------------- a copy of a film

@@ -50,16 +50,18 @@ def _local(endpoint,model=None):
 
 
 def installed():
-    rows=_local("tags").get("models")
+    reply=_local("tags")
+    rows=reply.get("models") if isinstance(reply,dict) else None
     if not isinstance(rows,list):
         return None
-    return {m["name"]:m for m in rows if isinstance(m.get("name"),str)}
+    return {m["name"]:m for m in rows if isinstance(m,dict) and isinstance(m.get("name"),str) and m["name"].strip()}
 
 
 def compatible(tag):
     data=_local("show",tag)
-    return (not data.get("remote_host") and not data.get("remote_model") and
-            {"vision","completion"}.issubset(data.get("capabilities") or []))
+    caps=data.get("capabilities") if isinstance(data,dict) else None
+    return (isinstance(caps,list) and not data.get("remote_host") and not data.get("remote_model")
+            and all(isinstance(cap,str) for cap in caps) and "vision" in caps and "completion" in caps)
 
 
 def source(key,repo):

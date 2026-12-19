@@ -1,6 +1,6 @@
 # AI Director Studio
 
-**[Download AI Director Studio for Windows x64 (.exe)](https://github.com/itsmesarath/AI-Director-Studio/releases/latest/download/AI-Director-Studio-Setup-x64.exe)** · [Installation steps](#install-on-windows) · [Release notes and checksum](https://github.com/itsmesarath/AI-Director-Studio/releases/latest)
+**[Download AI Director Studio v1.61.2 for Windows x64 (.exe)](https://github.com/itsmesarath/AI-Director-Studio/releases/download/v1.61.2/AI-Director-Studio-Setup-x64.exe)** · [Installation steps](#install-on-windows) · [Changelog](#changelog) · [SHA-256 checksum](https://github.com/itsmesarath/AI-Director-Studio/releases/download/v1.61.2/AI-Director-Studio-Setup-x64.exe.sha256)
 
 Windows 10 or 11 (64-bit) · 12.5 MB web installer · Internet required · 23 GB free for setup, plus space for models
 
@@ -16,6 +16,10 @@ You can also animate a scene directly in the browser with **AnimCode**. The star
 
 ## Install on Windows
 
+**Updating from v1.61.1?** Let active jobs finish, close Studio and back up the entire **Data** folder. Run the new installer. When it shows **Manage your studio**, confirm the existing location, review the components and choose **Repair**. This replaces the runtime and keeps your projects and models.
+
+**First installation**
+
 1. **[Download the Windows installer](https://github.com/itsmesarath/AI-Director-Studio/releases/latest/download/AI-Director-Studio-Setup-x64.exe)** and open **AI-Director-Studio-Setup-x64.exe**. You can skip Git, Python and manual ComfyUI setup.
 2. Choose an empty folder on a local drive. Leave **Include Ollama for local AI** selected if you want to run the local director. Review the download list, tick the consent box and click **Install**.
 3. Choose **Open Studio** when installation finishes. The two local services can take a few minutes to start. You can reopen **AI Director Studio** from the Windows Start menu.
@@ -30,6 +34,24 @@ Get-FileHash .\AI-Director-Studio-Setup-x64.exe -Algorithm SHA256
 ~~~
 
 If a download is interrupted, retry in the same folder. The installed version uses local ports 18188 and 18189. **Studio maintenance** in the Start menu lets you stop the services or repair the installation. Back up the entire **Data** folder before moving or upgrading Studio.
+
+## Changelog
+
+### [v1.61.2](https://github.com/itsmesarath/AI-Director-Studio/releases/tag/v1.61.2)
+
+- **Saving and recovery.** Studio rejects stale saves after a film moves or is replaced. Rapid saves keep separate backups, and interrupted log entries no longer hide the next event.
+- **Media imports.** Concurrent imports reserve unique filenames. Failed copies no longer leave partial takes.
+- **Project switching.** A slow response can no longer replace the selected film, mix run histories or show a completed job as still running.
+- **Timeline.** Trims require whole frames. Motion joins respect the previous clip’s trim, and clips with no playable frames are flagged.
+- **AnimCode.** Studio checks every generated drawing before importing a sequence, so a missing or damaged frame cannot leave half a sequence behind.
+- **AI tools.** Style prompts respect the project aspect ratio. Model Center handles malformed Ollama replies, and image analysis supports newer Pillow versions.
+- **Windows.** Desktop verification now catches a blank editor or a failed navigation.
+
+[Windows ZIP with installer, checksum and guide](https://github.com/itsmesarath/AI-Director-Studio/releases/download/v1.61.2/AI-Director-Studio-1.61.2-Windows-x64.zip) · [Compare changes since v1.61.1](https://github.com/itsmesarath/AI-Director-Studio/compare/v1.61.1...v1.61.2)
+
+### [v1.61.1](https://github.com/itsmesarath/AI-Director-Studio/releases/tag/v1.61.1)
+
+First public Windows installer with the desktop editor, local production services and AnimCode starter scenes.
 
 ## What you can do
 

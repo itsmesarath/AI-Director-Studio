@@ -14,6 +14,12 @@ static class Program
         using var single = new Mutex(true, @"Local\AIDirectorStudioDesktop"+Studio.Instance, out var first);
         if (!first)
         {
+            if (Environment.GetCommandLineArgs().Contains("--verify"))
+            {
+                Console.Error.WriteLine("Close the running Studio before verifying the desktop build.");
+                Environment.ExitCode = 1;
+                return;
+            }
             if (EventWaitHandle.TryOpenExisting(@"Local\AIDirectorStudioFocus"+Studio.Instance, out var signal))
                 using (signal) signal.Set();
             return;
@@ -133,7 +139,16 @@ sealed class Studio : Form
                     browser.Visible = e.IsSuccess;
                     message.Visible = !e.IsSuccess;
                     retry.Visible = !e.IsSuccess;
-                    if (!e.IsSuccess) message.Text = "Could not load the desktop interface. " + e.WebErrorStatus;
+                    if (!e.IsSuccess) {
+                        message.Text = "Could not load the desktop interface. " + e.WebErrorStatus;
+                        if (verify) {
+                            Environment.ExitCode = 1;
+                            try { File.WriteAllText(Path.Combine(Root,"verify.txt"), message.Text); }
+                            catch (IOException) { }
+                            catch (UnauthorizedAccessException) { }
+                            finally { Close(); }
+                        }
+                    }
                     else { browser.Focus(); if (verify) _ = CheckWindow(); }
                 };
             }
@@ -154,17 +169,20 @@ sealed class Studio : Form
     {
         try {
             var web=browser.CoreWebView2!;
+            const string ready = "!!window.__ads && !!document.querySelector('.ds-room,.ads-page') && !document.querySelector('.cc-home[data-action=loading]')";
             var deadline=DateTime.UtcNow.AddSeconds(22);
             while (DateTime.UtcNow<deadline) {
-                if (await web.ExecuteScriptAsync("!!window.__ads && !!document.querySelector('.ds-room,.ads-page') && !document.querySelector('.cc-home[data-action=loading]')")=="true") break;
+                if (await web.ExecuteScriptAsync(ready)=="true") break;
                 await Task.Delay(350);
             }
             await Task.Delay(1200);
-            var info=await web.ExecuteScriptAsync("({title:document.title,shots:Object.keys(window.__ads?.S.data?.project?.shots||{}).length,action:document.querySelector('.cc-home')?.dataset.action,visible:document.querySelector('.cc-gallery img,.ds-frame img')?.naturalWidth,ready:!!window.__ads,faults:window.faults,assets:performance.getEntriesByType('resource').length})");
+            var info=await web.ExecuteScriptAsync("({title:document.title,shots:Object.keys(window.__ads?.S.data?.project?.shots||{}).length,action:document.querySelector('.cc-home')?.dataset.action,visible:document.querySelector('.cc-gallery img,.ds-frame img')?.naturalWidth,ready:(" + ready + "),faults:window.faults,assets:performance.getEntriesByType('resource').length})");
             File.WriteAllText(Path.Combine(Root,"verify.txt"),info);
             using var png=File.Create(Path.Combine(Root,"verify.png"));
             await web.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,png);
-            if(await web.ExecuteScriptAsync("!!window.__ads && !document.querySelector('.cc-home[data-action=loading]') && !window.faults?.length")!="true") Environment.ExitCode=1;
+            using var report=JsonDocument.Parse(info);
+            if (!report.RootElement.GetProperty("ready").GetBoolean() ||
+                report.RootElement.GetProperty("faults").GetArrayLength() != 0) Environment.ExitCode=1;
         } catch(Exception ex) {
             File.WriteAllText(Path.Combine(Root,"verify.txt"),ex.ToString());
             Environment.ExitCode=1;

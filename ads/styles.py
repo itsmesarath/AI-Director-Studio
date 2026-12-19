@@ -174,7 +174,7 @@ def text(style, variant, which):
 # Also the folder's notes to the writer ("Phrase positively.", "Describe value, ...", "Eye-level unless ...") and its
 # template headings ("SUBJECT / SETTING (edit this):"): they are not words for a picture.
 _NOT_LOOK = re.compile(r"^(a still in|a place with nobody|a character alone|lighting:|phrase |describe |eye-level)|\(edit this\)|:$", re.I)
-_RATIO = re.compile(r"\d+\s*:\s*\d+")  # a frame shape (16:9): the film's own aspect is the app's
+_RATIO = re.compile(r"\b\d+\s*:\s*\d+\b")  # a frame shape (16:9): the film's own aspect is the app's
 
 
 def _not_for_look(sent):

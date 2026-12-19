@@ -2,7 +2,6 @@
 // (@iconify-json/lucide 1.2.100) and bundled here, so nothing loads from a CDN. Pure module, no side effects.
 export const ICONS = {
  "audio-lines": "<path d=\"M2 10v3m4-7v11m4-14v18m4-13v7m4-10v13m4-8v3\"/>",
- "music": "<g><path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/></g>",
  "arrow-right": "<path d=\"M5 12h14m-7-7l7 7l-7 7\"/>",
  "arrow-up": "<path d=\"m5 12l7-7l7 7m-7 7V5\"/>",
  "arrow-down": "<path d=\"M12 5v14m7-7l-7 7l-7-7\"/>",

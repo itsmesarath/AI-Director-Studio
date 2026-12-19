@@ -187,11 +187,14 @@ def span(p, shot_id, take=None):
     t = take or kept(p, shot_id)
     if not t:
         return None
-    total = _facts(t)["frames"]
-    carry = int((t.get("carry") or {}).get("frames") or 0)
+    total = max(0, _facts(t)["frames"])
+    carry = max(0, int((t.get("carry") or {}).get("frames") or 0))
+    if total and carry >= total:
+        # A truncated import can contain only the repeated join, even with a saved trim.
+        return {"in_f": total, "out_f": total, "total": total, "carry": carry}
     want = int(round(float(sh.get("length_s") or 0) * FPS))
     in_f = carry
-    out_f = in_f + want if want else total
+    out_f = in_f + want if want else max(in_f, total)
     if total:
         out_f = min(total, out_f) if want else total
     tr = sh.get("trim") or {}
@@ -244,8 +247,14 @@ def set_trim(p, shot_id, in_f=None, out_f=None):
         sh.pop("trim", None)
         return span(p, shot_id)
     sp = span(p, shot_id)
-    a = sp["in_f"] if in_f is None else int(in_f)
-    b = sp["out_f"] if out_f is None else int(out_f)
+    def frame(value):
+        if type(value) is int or (isinstance(value, str) and value.strip().isdecimal()):
+            return int(value)
+        if isinstance(value, float) and value.is_integer():
+            return int(value)
+        raise ValueError("Trim points must be whole frame numbers.")
+    a = sp["in_f"] if in_f is None else frame(in_f)
+    b = sp["out_f"] if out_f is None else frame(out_f)
     if a < sp["carry"]:
         raise ValueError(f"the first {sp['carry']} frames repeat the clip before; the clip cannot start earlier than frame {sp['carry']}")
     if sp["total"] and b > sp["total"]:
@@ -291,7 +300,7 @@ def carry_plan(p, shot_id):
         out["tail"] = t["tail"]  # the lossless frames its graph saved (clipgraph.save_tail); make_tail uses them when they cover these frames
     if not str(t["file"]).lower().endswith(VIDEO_EXT):
         return dict(out, blocked=f"{prev}'s kept clip is not a video file, so nothing can be carried on from it.")
-    if out["start_f"] < 0:
+    if out["start_f"] < sp["in_f"]:
         return dict(out, blocked=f"{prev}'s kept clip is shorter than the {n} frames this join carries.")
     if out["sound"] and not f["audio"]:
         return dict(out, blocked=f"{prev}'s kept clip has no sound to carry. Set this join to Carry motion.")
@@ -396,7 +405,10 @@ def _secs(frames):
 def _carried_ok(p, sid, prev, t):
     """Was this take really made from the clip before as it stands now?"""
     c, pk = t.get("carry"), kept(p, prev)
-    return bool(c and pk and c.get("from") == prev and c.get("sha256") == engine_sha(pk) and c.get("out_f") == span(p, prev, pk)["out_f"])
+    if not c or not pk or c.get("from") != prev or c.get("sha256") != engine_sha(pk):
+        return False
+    before = span(p, prev, pk)
+    return c.get("out_f") == before["out_f"] and int(c.get("frames") or 0) <= before["out_f"] - before["in_f"]
 
 
 def approved_still(sh):
@@ -464,6 +476,10 @@ def edit_list(p, stills=False):
                 missing.append(sid)
             continue
         sp, f = span(p, sid, t), _facts(t)
+        if sp["out_f"] <= sp["in_f"]:
+            missing.append(sid)
+            warnings.append({"shot": sid, "text": f"{sid} has no playable frames after the join. Keep a longer clip."})
+            continue
         prev = order[i - 1] if i else None
         joined = "cut"
         if prev and sh.get("join", "cut") != "cut":

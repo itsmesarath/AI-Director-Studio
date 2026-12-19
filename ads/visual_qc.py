@@ -1,6 +1,7 @@
 """Spatial checks for marked stills. Never selects or approves a version."""
 from PIL import Image, ImageChops, ImageOps, ImageStat
 from . import visual
+from .pixels import pixels
 
 EDGES=("top","bottom","left","right")
 CHECKS=("anatomy","joins","framing")
@@ -56,7 +57,7 @@ def edge_test(image,mask,edge,reference=None,original=None):
             for tile in (ref,current):
                 pix=tile.resize(shape,Image.Resampling.BOX)
                 area=zone.resize(shape,Image.Resampling.BOX)
-                samples.append([c[hi]-c[lo] for c,alpha in zip(pix.getdata(),area.getdata()) if alpha>=190])
+                samples.append([c[hi]-c[lo] for c,alpha in zip(pixels(pix),pixels(area)) if alpha>=190])
             expected,actual=samples
             if len(expected)>=4 and sum(d>=22 for d in expected)>=.75*len(expected):
                 ratio=sum(d>=max(14,.55*e) for d,e in zip(actual,expected) if e>=22)/sum(d>=22 for d in expected)

@@ -4,7 +4,7 @@ $root=(Resolve-Path "$PSScriptRoot\..\..").Path
 if (!$DependenciesRoot) { $DependenciesRoot=$root }
 $DependenciesRoot=(Resolve-Path -LiteralPath $DependenciesRoot).Path
 $work="$root\StudioChecks\setup61"
-$output="$root\Studio Releases\v1.61.1"
+$output="$root\Studio Releases\v1.61.2"
 $env:DOTNET_CLI_HOME="$root\StudioChecks\dotnet"
 $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
 New-Item $work,$output -ItemType Directory -Force|Out-Null
@@ -27,7 +27,7 @@ foreach($qa in @($true,$false)){
 $sum=(Get-FileHash $release).Hash.ToLowerInvariant()
 "$sum  $(Split-Path $release -Leaf)"|Set-Content "$release.sha256" -Encoding ASCII
 Copy-Item "$PSScriptRoot\Getting started.txt" $output -Force
-$bundle=Join-Path $output "AI-Director-Studio-1.61.1-Windows-x64.zip"
+$bundle=Join-Path $output "AI-Director-Studio-1.61.2-Windows-x64.zip"
 Compress-Archive -LiteralPath @($release,"$release.sha256","$output\Getting started.txt") -DestinationPath $bundle -CompressionLevel Fastest -Force
 Get-Item $release|Select-Object FullName,Length
 $sum
