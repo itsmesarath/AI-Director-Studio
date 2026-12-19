@@ -1,0 +1,46 @@
+{
+  "id": "qwen_image_2_1",
+  "label": "Qwen Image 2.1 + Fun ControlNet (layout)",
+  "family": "qwen21_control",
+  "steps": [
+    "layout"
+  ],
+  "max_refs": 4,
+  "comfy": {
+    "unet": "qwen_image_2.1_int8_convrot.safetensors",
+    "clip": "qwen3vl_8b_int8_convrot.safetensors",
+    "vae": "qwen_image_2.1_vae_bf16.safetensors",
+    "control": "qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors"
+  },
+  "defaults": {
+    "steps": 30,
+    "cfg": 1.0,
+    "strength": 0.7,
+    "start": 0.0,
+    "end": 0.5,
+    "canny_low": 0.2,
+    "canny_high": 0.5,
+    "resolution": 1024,
+    "cache_device": "auto",
+    "cache_dtype": "default"
+  },
+  "files": [
+    "diffusion_models/qwen_image_2.1_int8_convrot.safetensors",
+    "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+    "vae/qwen_image_2.1_vae_bf16.safetensors",
+    "model_patches/qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors"
+  ],
+  "vram_gb": 12,
+  "est_s": 95,
+  "gpu_note": "It ran in about 95 s with Unreal Editor closed.",
+  "role": "Draw the layout: a rough picture that puts each person in the place from the blocking's boxes (lines of the place held by the Fun ControlNet). H3-Image then paints the still from it.",
+  "licence": {
+    "licence_id": "Qwen Research Licence",
+    "licence_url": "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE",
+    "commercial": "no",
+    "territory_excluded": [],
+    "obligations": [],
+    "note": "Review the upstream terms and obtain any required access or authorization yourself.",
+    "verified_on": "2026-11-19"
+  }
+}

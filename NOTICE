@@ -1,0 +1,164 @@
+ComfyUI-ContinuityStudio
+========================
+
+Third-party material used in this pack
+--------------------------------------
+
+1. Visual Skills - AI film director skills
+   Copyright (c) 2026 Serge Shima
+   https://t.me/aimastersme · https://sergeshima.com · https://aimasters.me
+   Source: https://github.com/smixs/visual-skills
+   Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+            https://creativecommons.org/licenses/by/4.0/
+
+   Used in: cs_grammar.py, cs_planner.py, cs_core.py (prompt order), the Plan scene dialog,
+   cs_lint.py, and ads/continuity.py (no_purpose), which says the three-jobs rule as a craft note.
+   Adapted parts: the shot-function taxonomy (Establish ... Exit), the three-jobs rule,
+   "one camera move per shot, each with a reason", the Discovery and other montage
+   patterns, the story-arc selection, rhythm ladders and the shot vocabulary.
+   CHANGES WERE MADE: the material was rewritten as data tables and rules for a
+   ComfyUI node pack; text was shortened and reworded. Serge Shima does not endorse
+   this pack. The 180-degree, 30-degree, size-jump and eyeline checks in cs_lint.py are
+   standard film grammar written for this pack and are not taken from Visual Skills.
+
+2. tasteskill (design-taste-frontend)
+   Copyright (c) 2026 Leonxlnx
+   Licence: MIT
+
+   Used in: web/cs/theme.css and the app's look. Its design rules (one design system,
+   one palette "blue-black-cornflower" from its palette library, card, motion, icon and
+   copy rules) guided the UI. No tasteskill files are copied into this pack.
+
+   MIT licence text:
+   Permission is hereby granted, free of charge, to any person obtaining a copy of this
+   software and associated documentation files (the "Software"), to deal in the Software
+   without restriction, including without limitation the rights to use, copy, modify,
+   merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+   permit persons to whom the Software is furnished to do so, subject to the following
+   conditions: The above copyright notice and this permission notice shall be included
+   in all copies or substantial portions of the Software.
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+   INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+   PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+   HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+   CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Interface icons in web/cs/icons.js
+  Lucide (lucide.dev, github.com/lucide-icons/lucide), via @iconify-json/lucide 1.2.100,
+  fetched once with taste-skill's scripts/icons.mjs and bundled (no CDN at runtime).
+  ISC License. Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part
+  of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+  Permission to use, copy, modify, and/or distribute this software for any purpose with or
+  without fee is hereby granted, provided that the above copyright notice and this permission
+  notice appear in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL
+  WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+  AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR
+  CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+  WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+  CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+----------------------------------------------------------------------------------------
+Added in v3 (2026-11-12)
+----------------------------------------------------------------------------------------
+
+3. screenplay-tools (Fountain and Final Draft FDX parsers), vendored unchanged
+   Copyright (c) 2024 Ian Thomas
+   Source: https://github.com/wildwinter/screenplay-tools (python/src)
+   Licence: MIT. Full text in vendor/screenplay_tools/LICENSE; see VENDORED.txt for the commit.
+   Used in: cs_screenplay.py (Outline > Import a script). Files read on this computer only.
+
+4. DINOv2-small model weights (facebook/dinov2-small) - NOT bundled
+   Copyright (c) Meta Platforms, Inc. and affiliates
+   Licence: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+   Used in: cs_consistency.py (Check > "Same face?"), on the CPU only. The weights (about
+   88 MB) are downloaded from Hugging Face only when the owner clicks Install in the app,
+   into ComfyUI/models/continuity_studio/dinov2-small. Loaded with Hugging Face
+   transformers and huggingface_hub (Apache-2.0), which ComfyUI installs already.
+
+5. OpenTimelineIO - optional, NOT bundled
+   Copyright Contributors to the OpenTimelineIO project. Licence: Apache License 2.0.
+   The .otio file is written by this pack's own code (cs_export.py). If the
+   opentimelineio package happens to be installed, it is used only to read the file back
+   as a check. The EDL (CMX 3600) and FCPXML 1.9 writers are this pack's own code.
+
+6. ffmpeg - NOT bundled. The animatic and exports call the ffmpeg already on the computer
+   (or the path set in Settings). ffmpeg is LGPL/GPL software by the FFmpeg developers.
+
+7. Agent skills used while building v3 (development aids; no files copied into the pack)
+   - jtydhr88/comfyui-custom-node-skills (MIT) - ComfyUI node and frontend-extension patterns
+   - badgids/comfyui-development-skills (MIT) - ComfyUI backend, testing and packaging guidance
+   - AustinZ21/cinematic-skills, shot-director skill (MIT) - coverage, 180-degree rule,
+     shot/reverse-shot and screen-geography rules that shaped cs_coverage.py and the planner
+   - addyosmani/web-quality-skills (MIT) - accessibility and best-practice checks for the UI
+
+Video models
+  MiniMax H3 is the built-in default engine. Use of H3 and its outputs is governed by the
+  MiniMax H3 licence; outputs must not be used to train other models unless MiniMax agrees
+  in writing. Wan 2.2 and LTX Video are optional plug-ins that run through the owner's own
+  ComfyUI workflow files; their own licences apply. No model weights ship with this pack.
+
+8. Voice, music and sound models (v4). No weights ship with this pack. They are downloaded
+   separately from their official Hugging Face pages and run in their own Python environments
+   outside ComfyUI (C:\AI\audio_env), or through ComfyUI's own built-in nodes.
+   - VoxCPM2 (OpenBMB) - Apache-2.0 - voice design and dialogue - github.com/OpenBMB/VoxCPM
+   - OmniVoice (k2-fsa) - Apache-2.0 - Sanskrit and exact-length lines - github.com/k2-fsa/OmniVoice
+   - Indic Parler-TTS (AI4Bharat) - Apache-2.0 - native Sanskrit/Indic voices (gated model page)
+     - uses the parler-tts library (Hugging Face, Apache-2.0) and the google/flan-t5-large tokenizer (Apache-2.0)
+   - ACE-Step 1.5 (ACE Studio / StepFun) - MIT - music; runs through ComfyUI's built-in ACE-Step nodes
+     (Comfy-Org repackaged ace_step_1.5_turbo_aio checkpoint)
+   - MOSS-SoundEffect v2.0 (OpenMOSS) - Apache-2.0 - effects and ambience - github.com/OpenMOSS/MOSS-TTS
+   - Stable Audio 3 Small SFX (Stability AI) - Stability AI Community Licence: free for commercial use
+     only while yearly revenue is under US$1M (register free at stability.ai/community-license for commercial
+     use); above that an enterprise licence is needed. Optional, gated. Its T5Gemma text encoder is under the
+     Gemma Terms of Use. Uses the stable-audio-3 library (Stability AI, MIT).
+   - InfiniteTalk (MeiGen-AI) - Apache-2.0 - lip-sync, through ComfyUI's built-in WanInfiniteTalkToVideo
+     - Wan 2.1 I2V 14B 480p fp8 (Wan-AI, Apache-2.0; fp8 scaled by Kijai), umt5-xxl encoder (Apache-2.0),
+       lightx2v step-distill LoRA (Apache-2.0), wav2vec2-chinese-base (TencentGameMate, MIT; safetensors
+       copy by Kijai, MIT)
+   - Whisper large-v3 turbo (OpenAI) - MIT - word check
+   - SpeechBrain ECAPA spkrec-ecapa-voxceleb (SpeechBrain) - Apache-2.0 - voice match
+   - pyloudnorm (Christian Steinmetz) - MIT - loudness; librosa (ISC); soundfile (BSD-3-Clause)
+   - ElevenLabs - paid cloud service under ElevenLabs' terms; off by default, never called without the
+     owner's Spend click. No library is bundled; calls use Python's standard library.
+   Voices: only voices designed in the app from a written description can be locked. There is no
+   upload path, and the app asks the owner to confirm each voice is designed, not a real person.
+   MiniMax Music 3 weights are not used (cloud/API node only). Non-commercial models are not used.
+
+9. MiniMax H3-Image (MiniMaxAI) - NOT bundled. The picture engine of AI Director Studio. Downloaded separately from
+   Comfy-Org/MiniMax-H3-Image. MiniMax-H3-Image Community Licence: the model and its outputs may not be used, shown or
+   distributed in the EU, UK, Korea or the US without MiniMax's authorization; outputs may not be used to improve any
+   other AI model; a commercial product that uses it must show "MiniMax-H3-Image" prominently; separate written
+   authorization above US$1M yearly revenue or when offered as a hosted service. Obtain any required authorizations independently.
+
+10. H3 latent upscaler (LBH-123-AI/Minimax_h3_latent_Upscaler) - NOT bundled. A community model, Apache-2.0 by its
+    model card, used only by the clip quality "Final size in two stages". MiniMax has not released an upscale model.
+
+11. ComfyUI-MiniMax-H3-Promptor (1038lab) - GPL-3.0 - NOT bundled and not installed. None of its code runs and none of
+    its code or text is in this pack. When a copy of its source is present outside ComfyUI, the Prompter reads two
+    sections of its text templates at run time as guidance for the local AI; without the copy the Prompter works
+    from its own rules.
+
+12. cinematic-h3-director (the owner's own skill) - a copy is in ads/director_skill and is sent to a cloud model as
+    guidance when the owner chooses one.
+
+13. SAM 2 (Meta Platforms, Inc.) and Video Depth Anything (ByteDance) - NOT bundled. Used by the rain vision step
+    (ads/vision_worker.py), which imports them at run time from their own checkouts in C:\AI\vision_models\src and runs
+    them in that folder's own Python environment. None of their code or text is copied into this pack.
+    - SAM 2: code Apache-2.0, github.com/facebookresearch/sam2, commit 2b90b9f. Weights: SAM 2.1 hiera small
+      (sam2.1_hiera_small.pt), Apache-2.0. Its optional cc_torch extension is not built.
+    - Video Depth Anything: code Apache-2.0 (it includes DINOv2 code by Meta, Apache-2.0), commit 4f5ae23,
+      github.com/DepthAnything/Video-Depth-Anything. Weights: the Small model only (video_depth_anything_vits.pth),
+      Apache-2.0. Its Base and Large models are CC BY-NC 4.0 (non-commercial): the worker refuses any file but
+      the Small one, by its name, its SHA-256 and the size of the model it loads.
+    - The environment's torch and torchvision (BSD-3-Clause), hydra-core and iopath (MIT) and opencv-python-headless
+      (Apache-2.0) are not bundled either.
+
+14. The rain's wet look (a sheen of the sky's colour on soaked ground, stronger at grazing angles, and reflections in
+    standing water) follows the idea of CascadeRainSynthesis (MIT) as summarized in the improvement plan. Its source was
+    not available on this computer: it was implemented from first principles (Schlick's approximation of Fresnel
+    reflectance and a planar mirror). No code or text of it is used.
+
+15. Depth Anything 3 inference sources (ByteDance) - Apache-2.0.
+    See ads/vendor/README.md for the source revision and modifications and
+    ads/vendor/depth_anything_3/LICENSE for the license text. No weights are bundled.

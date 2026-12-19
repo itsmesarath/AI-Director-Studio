@@ -1,0 +1,257 @@
+{
+ "version": "1.0",
+ "note": "Shared by cs_prompting.py and web/cs/prompting_logic.js. Phrases are short, reusable prompt words (written for this app).",
+ "apertures": [
+  {
+   "value": "auto",
+   "label": "Auto (from shot size)",
+   "hint": "Close shots get a soft background, wide shots stay sharp."
+  },
+  {
+   "value": "off",
+   "label": "Off (no focus words)",
+   "hint": "Nothing about focus is added to the prompt."
+  },
+  {
+   "value": "f/1.4",
+   "label": "f/1.4 dreamy",
+   "hint": "Only the eyes are sharp. The background melts away.",
+   "phrase": "shot at f/1.4, very shallow depth of field, only the eyes in sharp focus, background melting into soft blur"
+  },
+  {
+   "value": "f/2",
+   "label": "f/2 soft background",
+   "hint": "The face is sharp, the background is softly blurred.",
+   "phrase": "shot at f/2, shallow depth of field, face in sharp focus, background softly blurred"
+  },
+  {
+   "value": "f/2.8",
+   "label": "f/2.8 subject pops",
+   "hint": "The subject stands out, but you can still read the place.",
+   "phrase": "shot at f/2.8, subject in sharp focus and separated from the background, surroundings soft but still readable"
+  },
+  {
+   "value": "f/4",
+   "label": "f/4 gentle",
+   "hint": "The subject is sharp, the background only a little soft.",
+   "phrase": "shot at f/4, subject sharp, background gently soft"
+  },
+  {
+   "value": "f/8",
+   "label": "f/8 sharp front to back",
+   "hint": "Everything from near to far is sharp. Good for wide shots.",
+   "phrase": "shot at f/8, deep focus, sharp from foreground to background"
+  },
+  {
+   "value": "f/16",
+   "label": "f/16 sharp to the horizon",
+   "hint": "Every detail is sharp out to the horizon. Epic scale.",
+   "phrase": "shot at f/16, deep focus, every detail sharp all the way to the horizon"
+  }
+ ],
+ "auto_aperture": {
+  "ECU": "f/1.4",
+  "INSERT": "f/1.4",
+  "CU": "f/2",
+  "MCU": "f/2",
+  "MS": "f/2.8",
+  "MWS": "f/4",
+  "WS": "f/8",
+  "EWS": "f/16"
+ },
+ "auto_establishing": "f/16",
+ "atmospheres": [
+  {
+   "value": "none",
+   "label": "Clear air",
+   "hint": "Nothing in the air."
+  },
+  {
+   "value": "thin_haze",
+   "label": "Thin haze",
+   "hint": "A little haze makes light visible as soft beams.",
+   "phrase": "thin haze in the air, soft volumetric light",
+   "backlit": "thin haze in the air, volumetric light beams coming from behind the subject"
+  },
+  {
+   "value": "dust_motes",
+   "label": "Dust in the light",
+   "hint": "Tiny floating specks catch the light. Quiet, old places.",
+   "phrase": "dust motes floating in the light",
+   "backlit": "dust motes floating in a sunbeam behind the subject"
+  },
+  {
+   "value": "sparks_embers",
+   "label": "Sparks and embers",
+   "hint": "Glowing sparks drift through the air. Fire, battle, forge.",
+   "phrase": "sparks and embers drifting through the air",
+   "backlit": "sparks drifting past, backlit by the fire"
+  },
+  {
+   "value": "rain",
+   "label": "Rain",
+   "hint": "Falling rain. Lit from behind it really shows.",
+   "phrase": "light rain falling",
+   "backlit": "rain lit from behind, every streak catching the light"
+  },
+  {
+   "value": "mist",
+   "label": "Mist",
+   "hint": "Low mist hangs in the air. Mystery, early morning.",
+   "phrase": "low mist hanging in the air",
+   "backlit": "mist glowing softly with light from behind"
+  },
+  {
+   "value": "smoke",
+   "label": "Smoke",
+   "hint": "Thin drifting smoke. Keep it thin so faces stay clear.",
+   "phrase": "thin drifting smoke",
+   "backlit": "thin smoke backlit into soft glowing layers"
+  },
+  {
+   "value": "incense",
+   "label": "Incense",
+   "hint": "Fine incense smoke curls upward. Temples, prayer.",
+   "phrase": "fine incense smoke curling slowly upward",
+   "backlit": "fine incense smoke curling upward, lit from behind"
+  }
+ ],
+ "backlight_alone": "backlit, a soft rim of light outlining the subject",
+ "faces_clear": "kept thin so faces stay clear",
+ "lights": [
+  {
+   "value": "",
+   "label": "From the place (World)",
+   "hint": "Uses the light line of the place, nothing extra."
+  },
+  {
+   "value": "golden_hour",
+   "label": "Golden hour",
+   "hint": "Low warm sun, long soft shadows.",
+   "phrase": "warm golden-hour sunlight, low sun, long soft shadows"
+  },
+  {
+   "value": "first_light",
+   "label": "First light",
+   "hint": "Cool soft dawn turning warm.",
+   "phrase": "soft first light of dawn, cool shadows warming at the edges"
+  },
+  {
+   "value": "soft_window",
+   "label": "Soft side light",
+   "hint": "Gentle light from one side, like a window.",
+   "phrase": "soft directional light from one side, gentle shadow falloff"
+  },
+  {
+   "value": "overcast",
+   "label": "Overcast",
+   "hint": "Even, soft light with no hard shadows.",
+   "phrase": "soft overcast daylight, even light, no harsh shadows"
+  },
+  {
+   "value": "firelight",
+   "label": "Firelight / lamps",
+   "hint": "Warm flickering light from fire or oil lamps in the scene.",
+   "phrase": "warm flickering firelight from practical sources in the scene"
+  },
+  {
+   "value": "moonlight",
+   "label": "Moonlight",
+   "hint": "Cool blue night light.",
+   "phrase": "cool blue moonlight, deep soft shadows"
+  },
+  {
+   "value": "rim",
+   "label": "Rim light",
+   "hint": "A thin bright outline separates the subject from the background.",
+   "phrase": "subtle rim light outlining the subject against a darker background"
+  },
+  {
+   "value": "chiaroscuro",
+   "label": "Strong contrast",
+   "hint": "Deep shadows and one strong light. Drama.",
+   "phrase": "dramatic chiaroscuro, one strong key light, deep shadows",
+   "sacred_note": "Strong contrast can make a revered figure look sinister. Keep the face lit."
+  },
+  {
+   "value": "radiant",
+   "label": "Gentle radiance",
+   "hint": "A soft warm glow around the subject. Reverent moments.",
+   "phrase": "a gentle warm radiance around the subject, soft and reverent"
+  }
+ ],
+ "sacred_names": [
+  "hanuman",
+  "maruti",
+  "anjaneya",
+  "vayu",
+  "anjana",
+  "kesari",
+  "surya",
+  "indra",
+  "shiva",
+  "rama",
+  "sita",
+  "lakshmana",
+  "brahma",
+  "vishnu",
+  "krishna",
+  "ganesha",
+  "parvati",
+  "durga",
+  "lakshmi",
+  "saraswati"
+ ],
+ "sacred_risky_angles": {
+  "dutch": "A tilted frame reads as unease. For a revered figure, keep the frame level unless the story needs it."
+ },
+ "respect_line": "dignified, respectful depiction",
+ "orders": {
+  "image": {
+   "label": "Image (FLUX.2 klein, Qwen-Image)",
+   "order": [
+    "style",
+    "framing",
+    "subject",
+    "action",
+    "setting",
+    "light",
+    "atmosphere",
+    "lens",
+    "keep",
+    "never"
+   ]
+  },
+  "edit": {
+   "label": "Image edit (Qwen-Image-Edit, Klein edit)",
+   "order": [
+    "instruction",
+    "subject",
+    "action",
+    "framing",
+    "light",
+    "atmosphere",
+    "lens",
+    "style",
+    "keep",
+    "never"
+   ]
+  },
+  "video": {
+   "label": "Video (H3, Wan, LTX)",
+   "order": [
+    "camera",
+    "subject",
+    "action",
+    "setting",
+    "light",
+    "atmosphere",
+    "lens",
+    "style",
+    "audio",
+    "keep",
+    "never"
+   ]
+  }
+ }
+}

@@ -1,0 +1,63 @@
+# Python and local tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv*/
+venv/
+node_modules/
+.vs/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+# Credentials and machine-specific state
+.env*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.token
+authorizations.json
+settings.json
+prompter_styles.json
+*.jsonl
+*.log
+# Working projects, generated media and runtime downloads
+/demo-projects/
+/projects/
+/data/
+/input/
+/output/
+/user/
+/models/
+/ComfyUI/
+/ComfyUI-Ideogram/
+/h3_promptor/
+/vendor/tidegl313/
+*.safetensors
+*.ckpt
+*.onnx
+*.pt
+*.pth
+*.gguf
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+*.zip
+*.7z
+*.whl
+*.pyd
+# Desktop build and installer staging
+/AI Director Studio/
+/DirectorDesktop/bin/
+/DirectorDesktop/obj/
+/StudioChecks/
+/Studio Releases/
+*.dll
+*.pdb
+*.exe
+verify.png
+verify.txt

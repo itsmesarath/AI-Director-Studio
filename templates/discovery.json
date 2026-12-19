@@ -1,0 +1,26 @@
+{
+  "id": "discovery",
+  "label": "A discovery",
+  "kind": "scene",
+  "coverage": "discovery",
+  "target_s": 42,
+  "description": "One character finds something: wide world, they stop, what they see, the reaction, a detail, the payoff.",
+  "idea": "{A} finds a hidden door in {place}",
+  "needs": {
+    "cast": [
+      "?Hero"
+    ],
+    "location": "?Place"
+  },
+  "blocking": {
+    "?Hero": [
+      0.0,
+      -2.0
+    ]
+  },
+  "lens_profile": {
+    "default_mm": 35,
+    "min_mm": 18,
+    "max_mm": 100
+  }
+}

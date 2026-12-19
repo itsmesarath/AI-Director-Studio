@@ -1,0 +1,27 @@
+{
+  "id": "wan22_flf2v",
+  "label": "Wan 2.2 first-last frame (your ComfyUI workflow)",
+  "engine": "template",
+  "backend": "comfyui",
+  "min_shot_s": 2.0,
+  "max_shot_s": 5.0,
+  "fps": 16,
+  "frame_grid": [
+    4,
+    1
+  ],
+  "start_frame": true,
+  "end_frame": true,
+  "max_refs": 0,
+  "cost_per_run": 0,
+  "cost_unit": "credits (local GPU)",
+  "est_minutes": {
+    "draft": 6,
+    "final": 20
+  },
+  "prompt_preamble": "",
+  "prompt_preamble_end": "",
+  "uses_at_names": false,
+  "workflow_file": "",
+  "notes": "Plug-in: export your working Wan 2.2 FLF2V workflow with 'Export (API)', save it in user/default/continuity_studio/engines/, then pick it here. Put {{PROMPT}}, {{START_IMAGE}}, {{END_IMAGE}}, {{FRAMES}}, {{SEED}}, {{WIDTH}}, {{HEIGHT}}, {{PREFIX}} in the node fields. Limits are typical values; edit them to match your setup."
+}

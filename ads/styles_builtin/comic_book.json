@@ -1,0 +1,25 @@
+{
+  "slug": "comic_book",
+  "name": "Comic book",
+  "description": "Bold inked lines, halftone dots, solid black shadows and flat printed colour, with panel-like framing, dynamic angles and punchy held poses. Lighting: Day or Night. Usable for any scene, character or environment.",
+  "style_addon": "=== STYLE PROFILE: Comic book ===\nGeneral-purpose: apply this look to whatever scene, character or environment the shot describes. Characters, places and story come only from the shot.\n\nVISUAL LOOK\n- Drawn and inked like a printed comic: bold ink lines with varied weight (thick outer contours, thin interior detail), hatching and cross-hatching for form, solid black shapes for deep shadow.\n- Colour is flat printed colour with halftone dot screens for mid-tones and gradients, a slight misregistration between the ink and colour, on slightly off-white paper.\n- Characters: strong, readable anatomy and silhouettes, expressive faces with clear brows, dramatic poses with clear lines of action.\n- Places: inked with confident perspective and texture; skies flat or halftone gradients; speed lines and effect shapes drawn in ink.\n\nCOLOUR SCRIPT\n- Bold flat colour: primary reds, blues and yellows with strong secondaries, each scene keyed to two or three main colours; black does the heavy lifting.\n\nLIGHT\n- Graphic light: hard-edged black shadow shapes, strong rim highlights left as white paper, dramatic up-light or back-light for tension.\n\nCOMPOSITION\n- Every frame reads like a panel: dynamic angles (worm's-eye, bird's-eye, steep Dutch tilts), strong diagonals, extreme close-ups on eyes and hands, figures breaking out of depth toward the viewer.\n- Framing: as the shot asks. Eye-level unless the shot asks for another height.\n\nMOTION (VIDEO)\n- Cadence: punchy limited animation on twos and threes, moving from one strong key pose to the next.\n- Held poses are the heart of it: a dramatic pose holds like a panel while speed lines, halftone shading and effects move.\n- Action is graphic: smear frames drawn as ink streaks, speed lines bursting outward, impact frames flashing to black and white, squash and stretch on hits.\n- Camera habits: quick pushes and snap zooms on reveals, a fast pan between panel-like compositions, a held frame with a slow push for suspense; cuts land on hard graphic beats.\n\nDEFAULT SOUND\n- Punchy, clear sound effects with strong impacts and whooshes over the ambience; a driving orchestral or rock score in non_diegetic_music, or N/A.",
+  "scene_direction": "STYLE PROFILE: Comic book.\n\nApply this look to the entire clip, image or video:\nA printed comic come to life: bold ink lines with varied weight, hatching, solid black shadow shapes, halftone dot shading and flat printed colour on off-white paper, a slight print misregistration; dramatic, panel-like angles. Punchy animation on twos and threes between strong key poses, held panel poses, ink smears, speed lines, impact frames and snap zooms. Characters, places and story come only from the shot.",
+  "still_image_preamble": "A still in the Comic book look. Everything is drawn and inked like a printed comic: bold ink lines with varied weight, hatching, solid black shadow shapes, halftone dot shading and flat printed colour on slightly off-white paper, with a slight print misregistration. Any character has strong, readable anatomy and an expressive face in a dramatic pose. The composition reads like a single comic panel. A place with nobody named in it is an empty, uninhabited inked setting, with the whole panel given to it. A character alone on a plain background is the inked figure alone, evenly lit.",
+  "medium_line": "A comic-book drawing come to life: bold inked lines, solid black shadows, halftone dots and flat printed colour.",
+  "look": "A comic-book drawing in the American and European comic tradition: bold brush and pen ink lines with varied weight, solid black shapes, halftone dot shading and flat printed colour on slightly off-white paper.",
+  "drawn": true,
+  "variants": [
+    {
+      "key": "day",
+      "name": "Day",
+      "style_addon": "LIGHTING: DAY\n- Bright daylight in flat colour: a cyan sky with a halftone gradient, hard black shadows under every form, white paper highlights.\n- Motion: halftone clouds slide, flags and capes snap in the wind.",
+      "still_image_preamble": "Lighting: bright daylight in flat colour, a halftone cyan sky, hard black shadows, white paper highlights."
+    },
+    {
+      "key": "night",
+      "name": "Night",
+      "style_addon": "LIGHTING: NIGHT\n- Night in deep blues and purples with large areas of solid black, hard rim lights in yellow or cyan from streetlamps and signs, rain as inked streaks.\n- Motion: rain streaks fall, signs flicker, shadows sweep across walls.",
+      "still_image_preamble": "Lighting: a night of deep blue and purple with large solid blacks, hard yellow or cyan rim lights, inked rain streaks."
+    }
+  ]
+}

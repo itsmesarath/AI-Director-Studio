@@ -1,0 +1,54 @@
+{
+  "id": "qwen_edit_2511_angles",
+  "label": "Qwen-Image-Edit 2511 + Multiple angles (Move the camera)",
+  "family": "qwen_edit",
+  "steps": [
+    "move"
+  ],
+  "max_refs": 1,
+  "comfy": {
+    "unet": "qwen_image_edit_2511_int8_convrot.safetensors",
+    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "vae": "qwen_image_vae.safetensors"
+  },
+  "defaults": {
+    "steps": 4,
+    "cfg": 1.0,
+    "exact_ref": false,
+    "loras": [
+      [
+        "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+        1.0
+      ],
+      [
+        "qwen-image-edit-2511-multiple-angles-lora.safetensors",
+        1.0
+      ]
+    ]
+  },
+  "files": [
+    "diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors",
+    "text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "vae/qwen_image_vae.safetensors",
+    "loras/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+    "loras/qwen-image-edit-2511-multiple-angles-lora.safetensors"
+  ],
+  "vram_gb": 20.5,
+  "est_s": 35,
+  "gpu_note": "This model is 20.5 GB, more than the card's 16 GB: it is moved in and out of the card as it runs. It ran in 28 to 36 s with Unreal Editor closed; with Unreal open it may stop for lack of memory.",
+  "role": "Move the camera: a place seen from another spot round it, lower, higher, closer or further (the angle LoRA's own words). The whole picture is drawn again.",
+  "licence": {
+    "licence_id": "Apache-2.0",
+    "licence_url": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA",
+    "commercial": "yes",
+    "territory_excluded": [],
+    "output_rules": [],
+    "obligations": [],
+    "checked_cards": [
+      "Qwen/Qwen-Image-Edit-2511 (apache-2.0)",
+      "lightx2v/Qwen-Image-Edit-2511-Lightning (apache-2.0)",
+      "fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA (apache-2.0)"
+    ],
+    "verified_on": "2026-11-19"
+  }
+}

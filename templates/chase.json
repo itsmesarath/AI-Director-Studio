@@ -1,0 +1,31 @@
+{
+  "id": "chase",
+  "label": "Chase or escape",
+  "kind": "scene",
+  "coverage": "conflict",
+  "target_s": 30,
+  "description": "Short, fast shots with one screen direction kept from start to end.",
+  "idea": "{A} escapes the demon through {place}",
+  "needs": {
+    "cast": [
+      "?Hero",
+      "?Chaser"
+    ],
+    "location": "?Place"
+  },
+  "blocking": {
+    "?Hero": [
+      0.0,
+      2.0
+    ],
+    "?Chaser": [
+      0.0,
+      -4.0
+    ]
+  },
+  "lens_profile": {
+    "default_mm": 28,
+    "min_mm": 18,
+    "max_mm": 85
+  }
+}

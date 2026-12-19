@@ -1,0 +1,36 @@
+{
+  "id": "group",
+  "label": "Three people meet",
+  "kind": "scene",
+  "coverage": "group_three",
+  "target_s": 36,
+  "description": "Three characters in one place: one wide shot, then singles from the same side of the line.",
+  "idea": "{A}, {B} and the elder meet",
+  "needs": {
+    "cast": [
+      "?Hero",
+      "?Friend",
+      "?Elder"
+    ],
+    "location": "?Place"
+  },
+  "blocking": {
+    "?Hero": [
+      -1.2,
+      0.0
+    ],
+    "?Friend": [
+      1.2,
+      0.0
+    ],
+    "?Elder": [
+      0.0,
+      1.4
+    ]
+  },
+  "lens_profile": {
+    "default_mm": 35,
+    "min_mm": 24,
+    "max_mm": 85
+  }
+}

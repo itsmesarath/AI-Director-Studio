@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Director Studio</title>
+<link rel="icon" href="data:,">
+<style>html, body { margin: 0; height: 100%; background: #0b0d12; }</style>
+</head>
+<body>
+<script type="module">
+  import { open } from "/ads/main.js";
+  try {
+    const q = new URLSearchParams(location.search);
+    await open({ project: q.get("project") || undefined, desktop:q.get("desktop")==="1" });
+  } catch (error) {
+    document.body.style.cssText = "background:#101216;color:#eee;font:16px Segoe UI;padding:42px";
+    document.body.textContent = "Studio couldn’t load. " + error.message + " ";
+    const retry = document.createElement("button");
+    retry.textContent = "Retry";
+    retry.onclick = () => location.reload();
+    document.body.append(retry);
+  }
+</script>
+</body>
+</html>

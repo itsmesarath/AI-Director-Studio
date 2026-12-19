@@ -1,0 +1,42 @@
+{
+  "id": "ideogram_46_dev",
+  "label": "Ideogram 4.6 Dev (image edit, second ComfyUI)",
+  "family": "ideogram46",
+  "remote": {
+    "url_env": "CS_IDEOGRAM_URL",
+    "default_url": "http://127.0.0.1:8189",
+    "needs": "Separate ComfyUI 0.48 or newer with the Ideogram 4.6 model files."
+  },
+  "steps": [
+    "cast",
+    "world",
+    "frames",
+    "fix"
+  ],
+  "max_refs": 4,
+  "defaults": {
+    "steps": 12
+  },
+  "model_files": {
+    "diffusion_models": "ideogram_4.6_int8_convrot.safetensors",
+    "text_encoders": "qwen3vl_8b_int8_convrot.safetensors",
+    "vae": "flux2-vae.safetensors",
+    "loras": "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors"
+  },
+  "vram_gb": 16,
+  "est_s": 30,
+  "gpu_note": "Runs in the second ComfyUI on port 8189. The Studio itself stays in the main ComfyUI (port 8188) and only asks this one over HTTP. A picture and a clip cannot share the card: make one at a time, with Unreal Editor closed.",
+  "role": "Picture engine for realistic frames from a layout or a character reference. Measured on this laptop (2026-12-11): an edit at 544 x 960 takes 21 to 36 s once loaded. With pictures it is an EDIT: image 1 is what is edited (its size is the result's size, and the pixels the edit did not change come back from it), images 2 and 3 only say who or what, and the words tell it not to copy their pose or background. With no picture it is text to image at the job's size.",
+  "licence": {
+    "licence_id": "Ideogram 4.6 Dev licence",
+    "licence_url": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy",
+    "commercial": "conditions",
+    "territory_excluded": [],
+    "output_rules": [],
+    "obligations": [
+      "commercial use is allowed only under US$1M of yearly revenue, counting the licensor's affiliates and clients; above that, ask Ideogram"
+    ],
+    "note": "Review the upstream terms and obtain any required access or authorization yourself.",
+    "verified_on": "2026-12-11"
+  }
+}

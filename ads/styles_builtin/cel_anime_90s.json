@@ -1,0 +1,31 @@
+{
+  "slug": "cel_anime_90s",
+  "name": "1990s cel anime",
+  "description": "Hand-painted cels over painted backgrounds with slight film grain, limited animation on twos and threes, held cels and pans over painted scenery. Lighting: Day, Dusk or Night city. Usable for any scene, character or environment.",
+  "style_addon": "=== STYLE PROFILE: 1990s cel anime ===\nGeneral-purpose: apply this look to whatever scene, character or environment the shot describes. Characters, places and story come only from the shot.\n\nVISUAL LOOK\n- Painted cels on film: every character is an inked cel with flat paint and a hard-edged shadow tone, plus a small hard highlight shape on hair, eyes and shiny things; the background is a separate detailed painting in poster colour.\n- Characters: confident line of even weight, angular anatomy, sharp jaws and long limbs, detailed eyes with two or three highlight shapes, hair in big sculpted locks with a hard-edged sheen band.\n- Backgrounds: painted with brush and airbrush, detailed and slightly soft: every surface weathered with painted stains and wear, skies in smooth airbrushed gradients with painted clouds.\n- The picture is film: soft grain, a slight warm bias, gentle halation around bright lights, a little softness at the edges of the frame and a tiny frame-to-frame weave.\n- Cel and background read as two layers: the cel's colours a touch flatter and brighter than the painted world behind it.\n\nCOLOUR SCRIPT\n- Slightly muted, warm colour with deep, rich darks: dusty teal, brick red, mustard, olive and dusty pink, with clean white highlights. Night scenes go to deep blue and violet with saturated sign colours.\n\nLIGHT\n- Light drawn as shape: a hard shadow shape on each cel, light pools painted on the background, glowing signs and lamps with a soft halation bloom on film.\n\nCOMPOSITION\n- Strong graphic layouts: low angles on architecture, wide establishing paintings, close-ups on eyes and hands, silhouettes against the sky.\n- Framing: as the shot asks. Eye-level unless the shot asks for another height.\n\nMOTION (VIDEO)\n- Cadence: limited animation. Characters move on twos and threes (8 to 12 drawings a second), with key actions on ones; mouths cycle through a few shapes; the background is a still painting.\n- Held cels are part of the language: a character holds a pose while only the hair, the eyes or the mouth moves, and an emotional beat can be a single held drawing.\n- Camera habits: slow pans across a long painted background, a straight push in on a held cel, a camera shake on impact, a multiplane slide of foreground and background at different speeds. Changes of view come from cuts.\n- Action uses speed lines behind a figure, sharp smear and impact frames on hits, and snappy holds on the strongest poses.\n- Effects are hand-drawn: rain as straight painted lines, smoke and fire as flat cel shapes cycling on twos.\n\nDEFAULT SOUND\n- Location ambience and hand-made sound effects with a little room in them; a synth or band score in non_diegetic_music, or N/A.",
+  "scene_direction": "STYLE PROFILE: 1990s cel anime.\n\nApply this look to the entire clip, image or video:\nPainted cel characters (even ink line, flat paint, a hard-edged shadow tone and small hard highlights) over detailed brush-and-airbrush painted backgrounds, on film with soft grain and gentle halation; slightly muted warm colour with deep rich darks. Limited animation on twos and threes, held cels, slow pans over painted scenery, speed lines and impact frames in action. Characters, places and story come only from the shot.",
+  "still_image_preamble": "A still in the 1990s cel anime look. Any character is a painted cel: confident even ink line, flat paint, a hard-edged shadow tone and small hard highlight shapes on hair and eyes. The environment is a detailed brush-and-airbrush painted background. The picture is on film: soft grain, a slight warm bias, gentle halation around bright lights; slightly muted warm colour with deep rich darks. A place with nobody named in it is an empty, uninhabited, painted background plate, with the whole frame given to the setting. A character alone on a plain background is the cel alone, evenly lit.",
+  "medium_line": "Hand-painted 1990s cel animation on film: inked cel characters with hard two-tone shading over painted backgrounds, with soft film grain.",
+  "look": "Hand-painted 1990s cel animation on film: inked cel drawings with hard two-tone shading and crisp highlight shapes beside detailed brush-and-airbrush painting, with soft film grain, gentle halation and slightly muted, warm colour.",
+  "drawn": true,
+  "variants": [
+    {
+      "key": "day",
+      "name": "Day",
+      "style_addon": "LIGHTING: DAY\n- Clear daylight with a pale airbrushed sky, hard-edged cel shadows, bright highlight shapes, warm sunlit surfaces.\n- Motion: heat shimmer over sunlit ground, slow clouds, a breeze in hair and cloth on twos.",
+      "still_image_preamble": "Lighting: clear daylight, a pale airbrushed sky, hard-edged cel shadows, warm sunlit surfaces."
+    },
+    {
+      "key": "dusk",
+      "name": "Dusk",
+      "style_addon": "LIGHTING: DUSK\n- Orange and pink sunset fading into dusk blue, long hard shadows, the first lights starting to glow, silhouettes against the sky.\n- Characters carry an orange rim on one side and a deep violet shadow tone.\n- Motion: dark forms held as silhouettes, clouds sliding, lights blinking on one by one.",
+      "still_image_preamble": "Lighting: a sunset, orange and pink sky fading to dusk blue, long hard shadows, silhouettes and the first lights glowing."
+    },
+    {
+      "key": "night_city",
+      "name": "Night city",
+      "style_addon": "LIGHTING: NIGHT CITY\n- Deep blue and violet night, wet streets, saturated sign colours (magenta, cyan, amber) with halation bloom on film, hard coloured rim lights on the characters.\n- Motion: signs flicker in cycles, rain falls as straight painted lines, reflections shimmer on wet asphalt.",
+      "still_image_preamble": "Lighting: a night city in deep blue and violet, wet streets, saturated magenta, cyan and amber signs blooming on film, hard coloured rim lights."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "slug": "flat_vector_cartoon",
+  "name": "Flat vector cartoon",
+  "description": "Simple geometric shapes and bold flat colour with crisp edges, minimal detail, playful proportions and snappy cartoon timing. Lighting: Day or Night. Usable for any scene, character or environment.",
+  "style_addon": "=== STYLE PROFILE: Flat vector cartoon ===\nGeneral-purpose: apply this look to whatever scene, character or environment the shot describes. Characters, places and story come only from the shot.\n\nVISUAL LOOK\n- Everything is built from simple geometric shapes: circles, rounded rectangles, triangles; crisp clean edges; flat colour fills with at most one flat shade tone; outlines thin or absent, shapes defined by colour.\n- Characters: playful proportions (big heads, small bodies or long thin limbs), dot or oval eyes, simple curved mouths, hair and clothes as single shapes.\n- Places: simplified and graphic: trees as lollipops or triangles, buildings as rectangles with window grids, hills as smooth curves, a few decorative details like stars, dots and stripes.\n- Texture is optional and subtle: a light grain or a print-like speckle on large areas.\n\nCOLOUR SCRIPT\n- A limited, bold palette per scene (four to six colours): bright and friendly or muted mid-century tones, with strong contrast between figure and ground.\n\nLIGHT\n- Light as flat shapes: a lighter shape on the lit side, a darker shape on the shade side, long flat shadow shapes; glow as flat concentric rings.\n\nCOMPOSITION\n- Clear, graphic layouts: side views and frontal views, the subject large and centred, lots of clean flat space, symmetrical or rhythmically repeated elements.\n- Framing: as the shot asks. Eye-level unless the shot asks for another height.\n\nMOTION (VIDEO)\n- Cadence: snappy cartoon timing: fast moves into strong held poses, actions on ones for snap and twos for walks.\n- Squash and stretch is big and bouncy: bodies squash on landing and stretch on jumps; eyes and mouths pop between shapes.\n- Anticipation and overshoot: a quick wind-up, a fast move, an overshoot and a springy settle.\n- Smears as stretched flat shapes and motion lines; multiple limbs drawn in one frame for very fast actions.\n- Holds: crisp, still poses with a blink or a bounce; loops for idle motion (a bobbing head, a swinging leg).\n- Camera habits: flat 2D camera moves: smooth pans, pushes in, and whip pans with motion lines; layers slide for parallax; transitions as shape wipes.\n\nDEFAULT SOUND\n- Playful, crisp cartoon sound effects (pops, boings, whooshes) over light ambience; an upbeat score in non_diegetic_music, or N/A.",
+  "scene_direction": "STYLE PROFILE: Flat vector cartoon.\n\nApply this look to the entire clip, image or video:\nA flat vector cartoon: simple geometric shapes, bold flat colour with crisp clean edges, a limited palette per scene, playful proportions and graphic simplified places, light and shadow as flat shapes. Snappy cartoon timing with big squash and stretch, anticipation and overshoot, shape smears, crisp holds and idle loops, flat 2D camera moves and whip pans. Characters, places and story come only from the shot.",
+  "still_image_preamble": "A still in the Flat vector cartoon look. Everything is a flat vector illustration built from simple geometric shapes, with bold flat colour fills, crisp clean edges, at most one flat shade tone and a limited palette. Any character has playful proportions, dot or oval eyes and a simple curved mouth. Places are simplified and graphic. A place with nobody named in it is an empty, uninhabited flat illustration of the setting, with the whole picture given to it. A character alone on a plain background is the flat figure alone, evenly lit.",
+  "medium_line": "A flat vector cartoon illustration: simple geometric shapes, bold flat colour and crisp clean edges.",
+  "look": "A flat vector cartoon illustration in the tradition of mid-century modern design: simple geometric shapes, bold flat colour with crisp clean edges, a small set of colours and playful proportions.",
+  "drawn": true,
+  "variants": [
+    {
+      "key": "day",
+      "name": "Day",
+      "style_addon": "LIGHTING: DAY\n- A bright flat sky colour, a flat round sun, light shapes on the sun side and darker shade shapes, a cheerful saturated palette.\n- Motion: flat clouds slide, a bird flaps in a simple loop.",
+      "still_image_preamble": "Lighting: a bright flat sky, a flat round sun, flat light and shade shapes, a cheerful saturated palette."
+    },
+    {
+      "key": "night",
+      "name": "Night",
+      "style_addon": "LIGHTING: NIGHT\n- A deep navy flat sky with simple star shapes and a flat crescent moon, windows as warm yellow rectangles, glows as flat concentric rings.\n- Motion: stars twinkle by swapping shapes, lights switch on and off with a snap.",
+      "still_image_preamble": "Lighting: a deep navy flat sky with simple stars and a crescent moon, warm yellow windows, glows as flat rings."
+    }
+  ]
+}

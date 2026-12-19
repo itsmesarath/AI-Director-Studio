@@ -1,0 +1,35 @@
+{
+  "id": "joyai_edit",
+  "label": "JoyAI-Image-Edit int8 (camera-aware edit)",
+  "family": "joy_edit",
+  "steps": [
+    "world"
+  ],
+  "max_refs": 6,
+  "comfy": {
+    "unet": "joyai_image_edit_int8_convrot.safetensors",
+    "clip": "qwen3vl_8b_joyimage_edit_int8_convrot.safetensors",
+    "vae": "wan_2.1_vae.safetensors"
+  },
+  "defaults": {
+    "steps": 40,
+    "cfg": 4.0
+  },
+  "files": [
+    "diffusion_models/joyai_image_edit_int8_convrot.safetensors",
+    "text_encoders/qwen3vl_8b_joyimage_edit_int8_convrot.safetensors",
+    "vae/wan_2.1_vae.safetensors"
+  ],
+  "vram_gb": 15,
+  "est_s": 150,
+  "role": "World derived-angle backup (prompt camera yaw/pitch, 'keep the 3D scene static')",
+  "licence": {
+    "licence_id": "Apache-2.0",
+    "licence_url": "https://huggingface.co/jdopensource/JoyAI-Image-Edit",
+    "commercial": "yes",
+    "territory_excluded": [],
+    "output_rules": [],
+    "obligations": [],
+    "verified_on": "2026-11-12"
+  }
+}

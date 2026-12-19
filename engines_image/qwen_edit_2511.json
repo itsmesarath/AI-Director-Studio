@@ -1,0 +1,46 @@
+{
+  "id": "qwen_edit_2511",
+  "label": "Qwen-Image-Edit-2511 (Lightning 8-step)",
+  "family": "qwen_edit",
+  "steps": [
+    "cast",
+    "world",
+    "frames",
+    "fix"
+  ],
+  "max_refs": 3,
+  "comfy": {
+    "unet": "qwen_image_edit_2511_fp8mixed.safetensors",
+    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "vae": "qwen_image_vae.safetensors"
+  },
+  "defaults": {
+    "steps": 8,
+    "cfg": 1.0,
+    "loras": [
+      [
+        "Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors",
+        1.0
+      ]
+    ]
+  },
+  "files": [
+    "diffusion_models/qwen_image_edit_2511_fp8mixed.safetensors",
+    "text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "vae/qwen_image_vae.safetensors",
+    "loras/Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors"
+  ],
+  "vram_gb": 15,
+  "est_s": 60,
+  "role": "primary edit engine (Cast turnarounds, World derived views and fixes, Frames compositing)",
+  "licence": {
+    "licence_id": "Apache-2.0",
+    "licence_url": "https://huggingface.co/Qwen/Qwen-Image-Edit-2511",
+    "commercial": "yes",
+    "territory_excluded": [],
+    "output_rules": [],
+    "obligations": [],
+    "bundled_node_pack_licence": "ComfyUI core (GPL-3.0, run separately)",
+    "verified_on": "2026-11-12"
+  }
+}

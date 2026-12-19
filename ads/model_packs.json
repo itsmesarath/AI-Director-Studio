@@ -1,0 +1,454 @@
+{
+  "da3": {
+    "title": "Depth Anything 3 Small · Shot reconstruction",
+    "files": [
+      {
+        "repo": "depth-anything/DA3-SMALL",
+        "revision": "e08cab65ca0ec38e7826075418411ab90cab4da3",
+        "path": "model.safetensors",
+        "dest": "model.safetensors",
+        "bytes": 137248940,
+        "sha256": "364492e38a3a06d221ac75da7f6621ada3f2361cd24fde11ba79091e9f40efcf"
+      }
+    ]
+  },
+  "depth": {
+    "title": "Depth Anything V2 Small · Set depth",
+    "files": [
+      {
+        "repo": "depth-anything/Depth-Anything-V2-Small-hf",
+        "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+        "path": "config.json",
+        "dest": "config.json",
+        "bytes": 950,
+        "sha256": "c56698d3643dde1f83ea2212759e6b31a22b8f827246a36dd007ee8a22b3ff75"
+      },
+      {
+        "repo": "depth-anything/Depth-Anything-V2-Small-hf",
+        "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+        "path": "preprocessor_config.json",
+        "dest": "preprocessor_config.json",
+        "bytes": 775,
+        "sha256": "d41175c0d889477ca8fc67191e540faef14baf6275157b3fdecf78469e6bbf84"
+      },
+      {
+        "repo": "depth-anything/Depth-Anything-V2-Small-hf",
+        "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+        "path": "model.safetensors",
+        "dest": "model.safetensors",
+        "bytes": 99173660,
+        "sha256": "3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70"
+      }
+    ]
+  },
+  "owl": {
+    "title": "OWLv2 · Search by reference",
+    "files": [
+      {
+        "repo": "google/owlv2-base-patch16-ensemble",
+        "revision": "cfd3195ba4ea9592eec887ded089f4c08eff231d",
+        "path": "added_tokens.json",
+        "dest": "added_tokens.json",
+        "bytes": 67,
+        "sha256": "e5dc0da35d20111e8ff3fdfc03682beca23d5f94ed74331bce81786b2636a24f"
+      },
+      {
+        "repo": "google/owlv2-base-patch16-ensemble",
+        "revision": "cfd3195ba4ea9592eec887ded089f4c08eff231d",
+        "path": "config.json",
+        "dest": "config.json",
+        "bytes": 414,
+        "sha256": "ba9df8c25a4b8461887dd0a93d9252c9cd84697fe8d49a9d8794ce409af9acb2"
+      },
+      {
+        "repo": "google/owlv2-base-patch16-ensemble",
+        "revision": "cfd3195ba4ea9592eec887ded089f4c08eff231d",
+        "path": "merges.txt",
+        "dest": "merges.txt",
+        "bytes": 524619,
+        "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+      },
+      {
+        "repo": "google/owlv2-base-patch16-ensemble",
+        "revision": "cfd3195ba4ea9592eec887ded089f4c08eff231d",
+        "path": "model.safetensors",
+        "dest": "model.safetensors",
+        "bytes": 619918824,
+        "sha256": "e1e130b9e404cf91a75ad45644c1da9d7fa5284085eecc864266a6923efb99e7"
+      },
+      {
+        "repo": "google/owlv2-base-patch16-ensemble",
+        "revision": "cfd3195ba4ea9592eec887ded089f4c08eff231d",
+        "path": "preprocessor_config.json",
+        "dest": "preprocessor_config.json",
+        "bytes": 425,
+        "sha256": "cf3e396635b797ee1a464e1b2836e98748f8edac19e89aaa2c93b55ac15b0064"
+      },
+      {
+        "repo": "google/owlv2-base-patch16-ensemble",
+        "revision": "cfd3195ba4ea9592eec887ded089f4c08eff231d",
+        "path": "special_tokens_map.json",
+        "dest": "special_tokens_map.json",
+        "bytes": 121,
+        "sha256": "d6e2b9cf664efbad2d22998b8d3da986abcbeed3e0825ad33605c9401f9cf73e"
+      },
+      {
+        "repo": "google/owlv2-base-patch16-ensemble",
+        "revision": "cfd3195ba4ea9592eec887ded089f4c08eff231d",
+        "path": "tokenizer_config.json",
+        "dest": "tokenizer_config.json",
+        "bytes": 1100,
+        "sha256": "b55cda6198e152ded427c8a9b3faf1cccf27a7fa080697a62f6ff143f511f44f"
+      },
+      {
+        "repo": "google/owlv2-base-patch16-ensemble",
+        "revision": "cfd3195ba4ea9592eec887ded089f4c08eff231d",
+        "path": "vocab.json",
+        "dest": "vocab.json",
+        "bytes": 1059962,
+        "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
+      }
+    ]
+  },
+  "grounding": {
+    "title": "Grounding DINO · Locate details",
+    "files": [
+      {
+        "repo": "IDEA-Research/grounding-dino-tiny",
+        "revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "path": "added_tokens.json",
+        "dest": "added_tokens.json",
+        "bytes": 82,
+        "sha256": "909e96cb32d92ce728a01bc99850cbba26196d74115c17ebeb019275412588f2"
+      },
+      {
+        "repo": "IDEA-Research/grounding-dino-tiny",
+        "revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "path": "config.json",
+        "dest": "config.json",
+        "bytes": 1644,
+        "sha256": "eec82c5ab66e16df12a9a212e68ac011779927c2536cf9078658e35d85f0c67a"
+      },
+      {
+        "repo": "IDEA-Research/grounding-dino-tiny",
+        "revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "path": "model.safetensors",
+        "dest": "model.safetensors",
+        "bytes": 689359096,
+        "sha256": "1a2412ef99bd74bcd3c2a246fa1e48581f8889a1300c9051974741314fc042f3"
+      },
+      {
+        "repo": "IDEA-Research/grounding-dino-tiny",
+        "revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "path": "preprocessor_config.json",
+        "dest": "preprocessor_config.json",
+        "bytes": 457,
+        "sha256": "8454179ba95e2ad22947835aad7b45862a601fc0055ab88bf1ee70892d3aea60"
+      },
+      {
+        "repo": "IDEA-Research/grounding-dino-tiny",
+        "revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "path": "special_tokens_map.json",
+        "dest": "special_tokens_map.json",
+        "bytes": 125,
+        "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+      },
+      {
+        "repo": "IDEA-Research/grounding-dino-tiny",
+        "revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "path": "tokenizer.json",
+        "dest": "tokenizer.json",
+        "bytes": 711396,
+        "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+      },
+      {
+        "repo": "IDEA-Research/grounding-dino-tiny",
+        "revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "path": "tokenizer_config.json",
+        "dest": "tokenizer_config.json",
+        "bytes": 1237,
+        "sha256": "d40ab645b68211910b9170d22433d43186a6ec8ee6fd10ba170524b25bf4fb56"
+      },
+      {
+        "repo": "IDEA-Research/grounding-dino-tiny",
+        "revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "path": "vocab.txt",
+        "dest": "vocab.txt",
+        "bytes": 231508,
+        "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+      }
+    ]
+  },
+  "sam": {
+    "title": "SAM 2.1 · Outline objects",
+    "files": [
+      {
+        "repo": "facebook/sam2.1-hiera-small",
+        "revision": "ee5bba1d82bb8749febdf90f45e84b687142ba03",
+        "path": "config.json",
+        "dest": "config.json",
+        "bytes": 5698,
+        "sha256": "97ff9f65b76d107acda4247885f0a5555d0048850ae3c5f97183df289aaecde9"
+      },
+      {
+        "repo": "facebook/sam2.1-hiera-small",
+        "revision": "ee5bba1d82bb8749febdf90f45e84b687142ba03",
+        "path": "model.safetensors",
+        "dest": "model.safetensors",
+        "bytes": 184305280,
+        "sha256": "0a4067b11ce1e23d5229203f11c718a823060d15a4b23fa2372a7d4b77cbbc60"
+      },
+      {
+        "repo": "facebook/sam2.1-hiera-small",
+        "revision": "ee5bba1d82bb8749febdf90f45e84b687142ba03",
+        "path": "preprocessor_config.json",
+        "dest": "preprocessor_config.json",
+        "bytes": 683,
+        "sha256": "6ebf229ee259368ce4a8d4f2fe893a72b053023710853e257253939e601f583d"
+      },
+      {
+        "repo": "facebook/sam2.1-hiera-small",
+        "revision": "ee5bba1d82bb8749febdf90f45e84b687142ba03",
+        "path": "processor_config.json",
+        "dest": "processor_config.json",
+        "bytes": 95,
+        "sha256": "f8a68e865cfad115c1c2763f3d93eca7b1c622da06da2a9273eb437fb2389b6d"
+      },
+      {
+        "repo": "facebook/sam2.1-hiera-small",
+        "revision": "ee5bba1d82bb8749febdf90f45e84b687142ba03",
+        "path": "video_preprocessor_config.json",
+        "dest": "video_preprocessor_config.json",
+        "bytes": 705,
+        "sha256": "9fccfe5f464ec38c2f236d0e6a68e95511c80c22132fc2fa4b9f7b65f24fad95"
+      }
+    ]
+  },
+  "dino": {
+    "title": "DINOv2 · Compare appearance",
+    "files": [
+      {
+        "repo": "facebook/dinov2-small",
+        "revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+        "path": "config.json",
+        "dest": "config.json",
+        "bytes": 547,
+        "sha256": "1809f83e3bdb1609a501a610ad4a742f4fd8ae44d72ca4aa0df52d1f2ac8628d"
+      },
+      {
+        "repo": "facebook/dinov2-small",
+        "revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+        "path": "model.safetensors",
+        "dest": "model.safetensors",
+        "bytes": 88249960,
+        "sha256": "ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1"
+      },
+      {
+        "repo": "facebook/dinov2-small",
+        "revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+        "path": "preprocessor_config.json",
+        "dest": "preprocessor_config.json",
+        "bytes": 436,
+        "sha256": "14e780d86fa1861f8751f868d7f45425b5feb55c38ca26f152ca5097ab30f828"
+      }
+    ]
+  },
+  "h3_image": {
+    "title": "MiniMax H3 Image · Character references and stills",
+    "files": [
+      {
+        "repo": "Comfy-Org/MiniMax-H3-Image",
+        "revision": "bacff39403ac8e4a4cb6e34d5a130455b3da3bf2",
+        "path": "diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+        "dest": "diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+        "bytes": 20979314802,
+        "sha256": "83eb140f1ff95c068f8a6886e6d3f3d0d4ab2e07bb2fe6d2ef992a51146ee622"
+      },
+      {
+        "repo": "Comfy-Org/MiniMax-H3",
+        "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+        "path": "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "dest": "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "bytes": 15687142551,
+        "sha256": "35a88d51044231fe332301d7a62aa81e3f2cba62febeb446e2c1e3e0ef76f2c6"
+      },
+      {
+        "repo": "Comfy-Org/MiniMax-H3-Image",
+        "revision": "bacff39403ac8e4a4cb6e34d5a130455b3da3bf2",
+        "path": "vae/minimax_h3_image_vae_fp16.safetensors",
+        "dest": "vae/minimax_h3_image_vae_fp16.safetensors",
+        "bytes": 1168505312,
+        "sha256": "d80e9c2e5cfc9844869961ff5a58c9a9e52182df6bfb30b26018dd7f348721af"
+      }
+    ]
+  },
+  "h3": {
+    "title": "H3 · Preview and Final",
+    "files": [
+      {
+        "repo": "Comfy-Org/MiniMax-H3",
+        "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+        "path": "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "dest": "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "bytes": 20970379616,
+        "sha256": "e889202c41dafb67b10d67b97f0d8541508036a6090af23425a5c2615d03c47a"
+      },
+      {
+        "repo": "Comfy-Org/MiniMax-H3",
+        "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+        "path": "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "dest": "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "bytes": 15687142551,
+        "sha256": "35a88d51044231fe332301d7a62aa81e3f2cba62febeb446e2c1e3e0ef76f2c6"
+      },
+      {
+        "repo": "Comfy-Org/MiniMax-H3",
+        "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+        "path": "vae/minimax_h3_audio_vae_fp32.safetensors",
+        "dest": "vae/minimax_h3_audio_vae_fp32.safetensors",
+        "bytes": 605254808,
+        "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48"
+      },
+      {
+        "repo": "Comfy-Org/MiniMax-H3",
+        "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+        "path": "vae/minimax_h3_video_vae_fp16.safetensors",
+        "dest": "vae/minimax_h3_video_vae_fp16.safetensors",
+        "bytes": 5207808496,
+        "sha256": "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522"
+      },
+      {
+        "repo": "Comfy-Org/MiniMax-H3",
+        "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+        "path": "loras/minimax_h3_fl2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors",
+        "dest": "loras/minimax_h3_fl2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors",
+        "bytes": 1956192992,
+        "sha256": "c396a9a06f58399e9df9754b18299818d84a2ddd371724ba48fe4a41221437dc"
+      }
+    ]
+  },
+  "pi": {
+    "title": "pi-H3 · Fast and standard",
+    "files": [
+      {
+        "repo": "Comfy-Org/MiniMax-H3",
+        "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+        "path": "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "dest": "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "bytes": 20970379616,
+        "sha256": "e889202c41dafb67b10d67b97f0d8541508036a6090af23425a5c2615d03c47a"
+      },
+      {
+        "repo": "Comfy-Org/MiniMax-H3",
+        "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+        "path": "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "dest": "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "bytes": 15687142551,
+        "sha256": "35a88d51044231fe332301d7a62aa81e3f2cba62febeb446e2c1e3e0ef76f2c6"
+      },
+      {
+        "repo": "Comfy-Org/MiniMax-H3",
+        "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+        "path": "vae/minimax_h3_audio_vae_fp32.safetensors",
+        "dest": "vae/minimax_h3_audio_vae_fp32.safetensors",
+        "bytes": 605254808,
+        "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48"
+      },
+      {
+        "repo": "Comfy-Org/MiniMax-H3",
+        "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+        "path": "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+        "dest": "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+        "bytes": 2811065184,
+        "sha256": "52a2c8c73583c86e4f41cdcce3a6ad0ea562987bc0bf3d60a0cef5f5c8e60c0e"
+      },
+      {
+        "repo": "Lakonik/pi-H3",
+        "revision": "dc5e89e06d898f014f705e6b1108fa5b25f3b396",
+        "path": "pi_h3_1_5_2step_dwd_adapter_int8_convrot.safetensors",
+        "dest": "loras/pi_h3_1_5_2step_dwd_adapter_int8_convrot.safetensors",
+        "bytes": 2192176240,
+        "sha256": "486ec7a69badeafadc12876c6a45321f83dcbfb55775dd4f222e04657a3a9a5c"
+      },
+      {
+        "repo": "Lakonik/pi-H3",
+        "revision": "dc5e89e06d898f014f705e6b1108fa5b25f3b396",
+        "path": "pi_h3_1_5_4step_dwd_adapter_int8_convrot.safetensors",
+        "dest": "loras/pi_h3_1_5_4step_dwd_adapter_int8_convrot.safetensors",
+        "bytes": 2192176240,
+        "sha256": "107f17aa1b6e4e228f0fdfd7620090546c6b23fdc6a90d515a33dcfff7b7f3a6"
+      }
+    ]
+  },
+  "ideogram": {
+    "title": "Ideogram 4.6 Dev · Stills and edits",
+    "files": [
+      {
+        "repo": "ideogram-ai/Ideogram-4.6-dev-Comfy",
+        "revision": "d93b2476272e07ca999f8931ed950b7d8691c2ac",
+        "path": "diffusion_models/ideogram_4.6_int8_convrot.safetensors",
+        "dest": "diffusion_models/ideogram_4.6_int8_convrot.safetensors",
+        "bytes": 9588217306,
+        "sha256": "065b12b2ccd96cf7a79a89d8bb8bd932e7fd756b24ed249c980d1a712042d5af"
+      },
+      {
+        "repo": "ideogram-ai/Ideogram-4.6-dev-Comfy",
+        "revision": "d93b2476272e07ca999f8931ed950b7d8691c2ac",
+        "path": "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+        "dest": "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+        "bytes": 9350798360,
+        "sha256": "8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f"
+      },
+      {
+        "repo": "ideogram-ai/Ideogram-4.6-dev-Comfy",
+        "revision": "d93b2476272e07ca999f8931ed950b7d8691c2ac",
+        "path": "vae/flux2-vae.safetensors",
+        "dest": "vae/flux2-vae.safetensors",
+        "bytes": 336211292,
+        "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3"
+      },
+      {
+        "repo": "ideogram-ai/Ideogram-4.6-dev-Comfy",
+        "revision": "d93b2476272e07ca999f8931ed950b7d8691c2ac",
+        "path": "loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+        "dest": "loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+        "bytes": 840052936,
+        "sha256": "6619532aa6cd3ee869a5efeb7f808b35fbdf48c0e96e52bcba24fdcedf2670c0"
+      }
+    ]
+  },
+  "kokoro": {
+    "title": "Kokoro · Local narration and dialogue",
+    "files": [
+      {
+        "repo": "thewh1teagle/kokoro-onnx",
+        "revision": "model-files-v1.1",
+        "path": "kokoro-v1.0.onnx",
+        "dest": "kokoro-v1.0.onnx",
+        "bytes": 325505369,
+        "sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a"
+      },
+      {
+        "repo": "thewh1teagle/kokoro-onnx",
+        "revision": "model-files-v1.1",
+        "path": "voices-v1.0.bin",
+        "dest": "voices-v1.0.bin",
+        "bytes": 28214398,
+        "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+      }
+    ]
+  },
+  "upscale": {
+    "title": "Real-ESRGAN · 1080p upscale",
+    "files": [
+      {
+        "repo": "xinntao/Real-ESRGAN",
+        "revision": "v0.2.2.4",
+        "path": "RealESRGAN_x4plus_anime_6B.pth",
+        "dest": "upscale_models/RealESRGAN_x4plus_anime_6B.pth",
+        "bytes": 17938799,
+        "sha256": "f872d837d3c90ed2e05227bed711af5671a6fd1c9f7d7e91c911a61f155e99da"
+      }
+    ]
+  }
+}

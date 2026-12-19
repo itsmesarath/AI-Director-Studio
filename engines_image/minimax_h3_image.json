@@ -1,0 +1,64 @@
+{
+  "id": "minimax_h3_image",
+  "label": "MiniMax H3-Image (6 steps)",
+  "family": "minimax_h3_image",
+  "steps": [
+    "cast",
+    "world",
+    "frames",
+    "fix"
+  ],
+  "max_refs": 4,
+  "comfy": {
+    "unet": "minimax_h3_image_pruned_int8_convrot.safetensors",
+    "clip": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "vae": "minimax_h3_image_vae_fp16.safetensors"
+  },
+  "defaults": {
+    "steps": 6,
+    "cfg": 1.0
+  },
+  "files": [
+    "diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+    "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "vae/minimax_h3_image_vae_fp16.safetensors"
+  ],
+  "download": {
+    "repo": "Comfy-Org/MiniMax-H3-Image",
+    "files": [
+      {
+        "file": "diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+        "gb": 20.98
+      },
+      {
+        "file": "vae/minimax_h3_image_vae_fp16.safetensors",
+        "gb": 1.17
+      }
+    ],
+    "smaller_option": "diffusion_models/minimax_h3_image_pruned_w4a8.safetensors (12.55 GB): change comfy.unet and files[0] to use it"
+  },
+  "vram_gb": 16,
+  "est_s": 90,
+  "role": "the picture engine since 2026-11-14 (the owner's decision); two Qwen helpers (Move the camera, Draw the layout) each work only in their own dialog. Measured on this laptop: a Library design about 20 s, a still made from three or four pictures 75 to 170 s; a full-size picture uses nearly all of the 16 GB",
+  "licence": {
+    "licence_id": "MiniMax-H3-Image Community Licence",
+    "licence_url": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE",
+    "commercial": "conditions",
+    "territory_excluded": [
+      "EU",
+      "UK",
+      "KR",
+      "US"
+    ],
+    "output_rules": [
+      "outputs may not be used to improve any other AI model",
+      "the model and its outputs may not be used, shown or distributed in the excluded territories (clause V.4)"
+    ],
+    "obligations": [
+      "show 'MiniMax-H3-Image' prominently in a commercial product that uses it",
+      "separate written authorization above 1M USD yearly revenue or when offered as a hosted service"
+    ],
+    "note": "Review the upstream terms and obtain any required access or authorization yourself.",
+    "verified_on": "2026-11-13"
+  }
+}

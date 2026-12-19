@@ -1,0 +1,37 @@
+{
+  "id": "qwen_image_2512_control",
+  "label": "Qwen-Image-2512 + DiffSynth depth/canny control",
+  "family": "qwen_t2i_control",
+  "steps": [
+    "world"
+  ],
+  "max_refs": 0,
+  "comfy": {
+    "unet": "qwen_image_2512_fp8_e4m3fn.safetensors",
+    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "vae": "qwen_image_vae.safetensors",
+    "control_depth": "qwen_image_depth_diffsynth_controlnet.safetensors",
+    "control_canny": "qwen_image_canny_diffsynth_controlnet.safetensors"
+  },
+  "defaults": {
+    "steps": 30,
+    "cfg": 2.5
+  },
+  "files": [
+    "diffusion_models/qwen_image_2512_fp8_e4m3fn.safetensors",
+    "model_patches/qwen_image_depth_diffsynth_controlnet.safetensors",
+    "model_patches/qwen_image_canny_diffsynth_controlnet.safetensors"
+  ],
+  "vram_gb": 15,
+  "est_s": 120,
+  "role": "new World master from the element plan / layout guide",
+  "licence": {
+    "licence_id": "Apache-2.0",
+    "licence_url": "https://huggingface.co/Qwen/Qwen-Image-2512",
+    "commercial": "yes",
+    "territory_excluded": [],
+    "output_rules": [],
+    "obligations": [],
+    "verified_on": "2026-11-12"
+  }
+}

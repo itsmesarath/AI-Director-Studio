@@ -1,0 +1,27 @@
+{
+  "id": "ltx_i2v",
+  "label": "LTX Video image-to-video (your ComfyUI workflow)",
+  "engine": "template",
+  "backend": "comfyui",
+  "min_shot_s": 2.0,
+  "max_shot_s": 10.0,
+  "fps": 24,
+  "frame_grid": [
+    8,
+    1
+  ],
+  "start_frame": true,
+  "end_frame": false,
+  "max_refs": 0,
+  "cost_per_run": 0,
+  "cost_unit": "credits (local GPU)",
+  "est_minutes": {
+    "draft": 3,
+    "final": 10
+  },
+  "prompt_preamble": "",
+  "prompt_preamble_end": "",
+  "uses_at_names": false,
+  "workflow_file": "",
+  "notes": "Plug-in: export your working LTX image-to-video workflow with 'Export (API)', save it in user/default/continuity_studio/engines/, then pick it here. Use the same {{...}} placeholders. Limits are typical values; edit them to match your setup."
+}

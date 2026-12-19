@@ -1,0 +1,31 @@
+{
+  "id": "two_people_talk",
+  "label": "Two people talk",
+  "kind": "scene",
+  "coverage": "two_hander",
+  "target_s": 36,
+  "description": "Two characters face each other and talk. Master, over-the-shoulder and reverse, two singles.",
+  "idea": "{A} and {B} talk",
+  "needs": {
+    "cast": [
+      "?Hero",
+      "?Friend"
+    ],
+    "location": "?Place"
+  },
+  "blocking": {
+    "?Hero": [
+      -1.0,
+      0.0
+    ],
+    "?Friend": [
+      1.0,
+      0.0
+    ]
+  },
+  "lens_profile": {
+    "default_mm": 40,
+    "min_mm": 24,
+    "max_mm": 85
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "slug": "watercolour_storybook",
+  "name": "Watercolour storybook",
+  "description": "Soft watercolour washes with bleeding edges and visible paper grain, light pencil or ink lines, gentle storybook characters and gentle motion. Lighting: Morning or Evening. Usable for any scene, character or environment.",
+  "style_addon": "=== STYLE PROFILE: Watercolour storybook ===\nGeneral-purpose: apply this look to whatever scene, character or environment the shot describes. Characters, places and story come only from the shot.\n\nVISUAL LOOK\n- Everything is painted in transparent watercolour on textured white paper: soft washes, wet-in-wet blooms, colour bleeding at edges, granulation in the darks, the white of the paper left for the brightest lights.\n- Line: light, sketchy pencil or fine ink line, broken and lively, describing form loosely; the colour sits a little off the line.\n- Characters: gentle storybook figures with simple, kind faces, rosy cheeks, soft rounded shapes and loose painted clothes.\n- Places: suggested more than detailed: a few strokes for a tree, soft washes for hills, vignetted edges fading to white paper.\n\nCOLOUR SCRIPT\n- Soft, fresh and airy: transparent blues, sap greens, warm ochre and rose, with soft lilac shadows; colour gentle and harmonious.\n\nLIGHT\n- Light from the paper itself: bright areas left white, soft glowing washes for sunlight, gentle cool shadow washes.\n\nCOMPOSITION\n- Storybook pages: the subject centred with space around it, edges softening into white paper, gentle eye-level views.\n- Framing: as the shot asks. Eye-level unless the shot asks for another height.\n\nMOTION (VIDEO)\n- Cadence: gentle hand-drawn motion on twos, with a soft boil of line and wash from drawing to drawing, as if each frame were painted again.\n- Movement is slow and tender: a turn of the head, a wave, walking with a little bounce; light squash and stretch.\n- Holds: long and calm, with only the paint shimmering and small things moving (a leaf, a bird).\n- Washes move like water: colour blooms spread and settle, rain and light appear as washes flowing in.\n- Camera habits: a locked camera or a slow pan across the painted page; gentle dissolves between views like turning a page.\n\nDEFAULT SOUND\n- Soft ambience, a narrator-friendly calm; a light piano, harp or woodwind score in non_diegetic_music, or N/A.",
+  "scene_direction": "STYLE PROFILE: Watercolour storybook.\n\nApply this look to the entire clip, image or video:\nA watercolour storybook come to life: transparent washes with blooms and bleeding edges, white paper and cold-press grain showing through, light sketchy pencil or ink lines, gentle kind characters, soft fresh colour with lilac shadows, edges vignetting into white paper. Gentle motion on twos with a soft boil, washes blooming and settling, long calm holds, slow pans and page-turn dissolves. Characters, places and story come only from the shot.",
+  "still_image_preamble": "A still in the Watercolour storybook look. Everything is transparent watercolour on textured white paper: soft washes, wet-in-wet blooms, colour bleeding at the edges, visible paper grain, the white of the paper left for the brightest lights, and light sketchy pencil or ink lines. Any character is a gentle storybook figure with a simple kind face and soft rounded shapes. Soft fresh colour with lilac shadows; edges fading into white paper. A place with nobody named in it is an empty, uninhabited painted page of the setting, with the whole picture given to it. A character alone on a plain background is the painted figure alone on white paper.",
+  "medium_line": "A watercolour storybook illustration come to life: soft transparent washes with bleeding edges, visible paper grain and light pencil lines.",
+  "look": "A watercolour storybook illustration come to life: soft transparent washes with blooms and bleeding edges, white paper showing through, cold-press paper grain and light pencil or ink lines.",
+  "drawn": true,
+  "variants": [
+    {
+      "key": "morning",
+      "name": "Morning",
+      "style_addon": "LIGHTING: MORNING\n- Fresh morning light: pale warm washes of sun, a clear soft blue sky wash, dew-fresh greens, long gentle shadows in lilac.\n- Motion: mist washes lift slowly, birds cross in a few strokes.",
+      "still_image_preamble": "Lighting: fresh morning light, pale warm sun washes, a soft blue sky wash, dew-fresh greens, gentle lilac shadows."
+    },
+    {
+      "key": "evening",
+      "name": "Evening",
+      "style_addon": "LIGHTING: EVENING\n- Warm evening washes of peach and rose flowing into soft indigo, lamplight as glowing warm blooms, deep blue-violet shadows.\n- Motion: the sky wash deepens slowly, lamplight blooms spread softly.",
+      "still_image_preamble": "Lighting: a warm evening, peach and rose washes flowing into indigo, lamplight as warm blooms, blue-violet shadows."
+    }
+  ]
+}

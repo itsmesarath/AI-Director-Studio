@@ -1,0 +1,55 @@
+{
+  "id": "mythic_intro",
+  "label": "Mythic opening (3 scenes)",
+  "kind": "outline",
+  "target_s": 60,
+  "description": "A three-scene opening for a myth or legend: the world, the hero, the call.",
+  "logline": "A young hero is called away from home by a sign in the sky",
+  "scenes": [
+    {
+      "slug": "EXT. THE WORLD - DAWN",
+      "idea": "The world before the story: mountains, river, the village waking.",
+      "target_s": 15,
+      "needs": {
+        "cast": [],
+        "location": "?World"
+      },
+      "coverage": "discovery"
+    },
+    {
+      "slug": "INT. HOME - DAY",
+      "idea": "Meet the hero at home with the mother.",
+      "target_s": 25,
+      "needs": {
+        "cast": [
+          "?Hero",
+          "?Mother"
+        ],
+        "location": "?Home"
+      },
+      "coverage": "two_hander",
+      "blocking": {
+        "?Hero": [
+          -1.0,
+          0.0
+        ],
+        "?Mother": [
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "slug": "EXT. HOME - DUSK",
+      "idea": "A sign appears in the sky; the hero looks up and decides.",
+      "target_s": 20,
+      "needs": {
+        "cast": [
+          "?Hero"
+        ],
+        "location": "?Home"
+      },
+      "coverage": "discovery"
+    }
+  ]
+}

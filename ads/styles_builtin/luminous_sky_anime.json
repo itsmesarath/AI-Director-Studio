@@ -1,0 +1,31 @@
+{
+  "slug": "luminous_sky_anime",
+  "name": "Luminous sky anime",
+  "description": "Small anime characters under vast, near-photoreal skies: radiant sunlight and lens flares, hyper-detailed worlds and cloudscapes, light that sparkles on every surface. Lighting: Summer sky, Magic hour or Starry night. Usable for any scene, character or environment.",
+  "style_addon": "=== STYLE PROFILE: Luminous sky anime ===\nGeneral-purpose: apply this look to whatever scene, character or environment the shot describes. Characters, places and story come only from the shot.\n\nVISUAL LOOK\n- Two layers in one frame: characters are clean, slender 2D anime drawings; every environment is a hyper-detailed, near-photoreal painting.\n- Characters: thin clean line art, flat colour with a soft cel shadow, a bright rim light from the sky; simple, gentle faces; they are often small in the frame.\n- Environment: extraordinary detail: every small thing of the place painted crisply, rendered with real perspective and real depth, the far distance softening in closer shots.\n- The sky is the subject: towering cumulus, layered cirrus, intense gradients, light shafts through cloud, a sun or moon with radiant halos.\n- Light as spectacle: lens flares and soft hexagonal ghosts, sparkles on wet surfaces, glints on glass and rails, floating dust and petals lit in the beam.\n\nCOLOUR SCRIPT\n- Luminous and saturated: intense cyan and cobalt skies, white-gold sunlight, pink and violet dusk, deep teal shadows; every surface catches light and colour from the sky.\n\nLIGHT\n- Strong sunlight or skylight with high dynamic range: bright backlight, light wrapping around edges, reflections everywhere, bloom around the brightest areas.\n\nCOMPOSITION\n- Wide frames with a low horizon and a huge sky; the character small against it, often from behind or in silhouette; close inserts of small everyday things the shot has, rendered in perfect detail.\n- Framing: as the shot asks. Eye-level unless the shot asks for another height.\n\nMOTION (VIDEO)\n- Cadence: smooth and calm. The environment moves with real physics (clouds, rain, light, trains, water); characters move on twos with soft, simple acting.\n- Clouds stream and build in time-lapse speed, light shafts sweep, petals and dust drift through the beam, rain falls with every drop catching light.\n- Holds: long held shots where only the sky, the light and the particles move; a character stands still and looks up.\n- Camera habits: slow, smooth moves like a film crew's: a long tilt up from the street to the sky, a slow push toward a horizon, a gentle crane over rooftops, lens flares sliding as the camera moves, focus pulls between a near detail and a far figure.\n- Smears and squash and stretch are minimal: grace and stillness lead.\n\nDEFAULT SOUND\n- City or nature ambience with clear detail (a train, wind, cicadas, rain on glass); a soaring piano or string score in non_diegetic_music, or N/A.",
+  "scene_direction": "STYLE PROFILE: Luminous sky anime.\n\nApply this look to the entire clip, image or video:\nClean 2D anime characters, often small, inside hyper-detailed near-photoreal painted worlds under vast luminous skies: towering clouds, radiant light, lens flares, sparkles on every surface, saturated cyan, gold and violet. Real depth. The sky, the light and the particles move with real physics; characters move gently on twos; slow, smooth camera moves with sliding flares and focus pulls. Characters, places and story come only from the shot.",
+  "still_image_preamble": "A still in the Luminous sky anime look. Any character is a clean 2D anime drawing: thin line art, flat colour with a soft cel shadow, a bright rim light from the sky. The environment is hyper-detailed and near-photoreal, with real depth, with crisp detail on every small thing of the place, under a vast luminous sky with towering clouds, radiant light, lens flares and sparkling highlights; saturated cyan, gold and violet. A place with nobody named in it is an empty, uninhabited, pure environment plate, with the whole frame given to the setting and the sky. A character alone on a plain background is the drawing alone, evenly lit.",
+  "medium_line": "Clean 2D anime characters inside hyper-detailed, near-photoreal painted worlds under luminous skies, with radiant light and lens flares.",
+  "look": "Clean 2D anime cel drawing with thin line art and a soft cel shading tone, beside hyper-detailed, near-photoreal painting with crisp detail, luminous saturated colour and sparkling highlights.",
+  "drawn": true,
+  "variants": [
+    {
+      "key": "summer_sky",
+      "name": "Summer sky",
+      "style_addon": "LIGHTING: SUMMER SKY\n- Midday summer, intense cobalt-to-cyan sky, towering white cumulus with sunlit tops, hard bright sunlight, crisp shadows, glints on glass and metal, a lens flare when the sun is near the frame.\n- Motion: the clouds build and stream, heat shimmers, cicada-loud stillness.",
+      "still_image_preamble": "Lighting: a summer midday, an intense cobalt-to-cyan sky with towering sunlit cumulus, hard bright sunlight, crisp shadows, sparkling glints and a lens flare."
+    },
+    {
+      "key": "magic_hour",
+      "name": "Magic hour",
+      "style_addon": "LIGHTING: MAGIC HOUR\n- Sun at the horizon, the sky in bands of gold, rose, violet and deep blue, clouds lit from below in orange and pink, everything rim-lit, long shadows, a big warm lens flare and floating dust lit gold.\n- Motion: the light shifts slowly, clouds glow and drift, the flare slides as the camera moves.",
+      "still_image_preamble": "Lighting: magic hour, the sky in bands of gold, rose, violet and deep blue, clouds lit from below, every edge rim-lit, a warm lens flare, gold dust in the air."
+    },
+    {
+      "key": "starry_night",
+      "name": "Starry night",
+      "style_addon": "LIGHTING: STARRY NIGHT\n- A clear night with a dense star field and the Milky Way, a deep blue-violet sky with a faint glow at the horizon, far lights below where the place has them, cool light on the characters.\n- Motion: stars turn slowly, far lights twinkle.",
+      "still_image_preamble": "Lighting: a clear starry night, a dense star field and the Milky Way, a deep blue-violet sky glowing at the horizon."
+    }
+  ]
+}

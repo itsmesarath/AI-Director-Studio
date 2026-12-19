@@ -1,0 +1,31 @@
+{
+  "name": "Sunlit Tidelands",
+  "slug": "sunlit_tidelands",
+  "description": "Miniature 3D coastal light with transparent water, ripple reflections, drifting foam and tactile sand. Choose Lagoon daylight, Apricot sunset or Blue hour.",
+  "style_addon": "=== STYLE PROFILE: Sunlit Tidelands ===\nSunlit Tidelands miniature 3D animation. Softly bevelled forms, warm finely stippled sand, rounded basalt, translucent jade shallows deepening to cobalt and broken white ribbons of foam. Soft contact shadows and glints of sunlight keep the scale intimate.\n\nVISUAL LOOK\nSculpt the subjects in the shot with clean silhouettes and small asymmetries. Where water is present, let depth control its color and preserve visible stones below. Use narrow bright highlights, sunlit sand ridges and cool soft penumbrae. Preserve each subject's scale and the requested setting.\n\nMOTION (VIDEO)\nAnimate at 24 frames per second with fluid timing. Waves shoal into scalloped fronts, splitting around obstacles and rejoining in their lee. Flecks of foam lag behind, thin and dissolve as clear water drains downhill. Wet sand darkens and stays glossy. Light ripples move across submerged surfaces. Floating objects pitch gently with a slight delay. Keep landmarks fixed. Give each character a short anticipation, a readable weight shift and a settling pose. Move the camera smoothly in a shallow arc or hold a high three-quarter view as directed.",
+  "scene_direction": "STYLE PROFILE: Sunlit Tidelands.\nSunlit Tidelands miniature 3D animation. Softly bevelled forms, warm finely stippled sand, rounded basalt, translucent jade shallows deepening to cobalt and broken white ribbons of foam. Soft contact shadows and glints of sunlight keep the scale intimate. Waves shoal into scalloped fronts, splitting around obstacles and rejoining in their lee. Flecks of foam lag behind, thin and dissolve as clear water drains downhill. Wet sand darkens and stays glossy. Light ripples move across submerged surfaces. Floating objects pitch gently with a slight delay. Keep landmarks fixed. Give each character a short anticipation, a readable weight shift and a settling pose. Move the camera smoothly in a shallow arc or hold a high three-quarter view as directed.",
+  "still_image_preamble": "A still in the Sunlit Tidelands look. Sunlit Tidelands miniature 3D animation. Softly bevelled forms, warm finely stippled sand, rounded basalt, translucent jade shallows deepening to cobalt and broken white ribbons of foam. Soft contact shadows and glints of sunlight keep the scale intimate. A carefully staged miniature scene with gentle aerial perspective, tactile surfaces and clear silhouettes.",
+  "medium_line": "Stylised miniature 3D animation with soft sunlight, sculpted materials and luminous depth-colored water.",
+  "look": "Miniature 3D animation with softly bevelled forms, tactile stippled finishes, marine blues and jade greens, warm ochre accents, luminous translucent materials and clean sculpted silhouettes.",
+  "drawn": false,
+  "variants": [
+    {
+      "key": "lagoon_day",
+      "name": "Lagoon daylight",
+      "style_addon": "LIGHTING: LAGOON DAYLIGHT\nHoney-colored sand, jade water, soft warm sun from the upper left and cool marine shadows.",
+      "still_image_preamble": "Honey-colored sand, jade water, soft warm sun from the upper left and cool marine shadows."
+    },
+    {
+      "key": "apricot_sunset",
+      "name": "Apricot sunset",
+      "style_addon": "LIGHTING: APRICOT SUNSET\nA low peach sun streaks across the ripples. Apricot highlights meet long mauve shadows and deeper blue swells.",
+      "still_image_preamble": "A low peach sun streaks across the ripples. Apricot highlights meet long mauve shadows and deeper blue swells."
+    },
+    {
+      "key": "blue_hour",
+      "name": "Blue hour",
+      "style_addon": "LIGHTING: BLUE HOUR\nBlue-violet ambient light, pale silver foam, subtle aqua glints and a single warm accent.",
+      "still_image_preamble": "Blue-violet ambient light, pale silver foam, subtle aqua glints and a single warm accent."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "p_h3_image",
+  "label": "P-H3-Image (Pruna, on the H3 video model, 8 steps)",
+  "family": "p_h3_image",
+  "steps": [
+    "cast",
+    "world",
+    "frames",
+    "fix"
+  ],
+  "max_refs": 4,
+  "comfy": {
+    "unet": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+    "lora": "p-h3-image_lora_bf16.safetensors",
+    "clip": "p-h3-image_text_encoder_int8_convrot.safetensors",
+    "vae": "p-h3-image_vae_int8_convrot.safetensors"
+  },
+  "defaults": {
+    "steps": 8,
+    "cfg": 1.0,
+    "sigmas": "1.0, 0.984753, 0.967905, 0.951688, 0.925372, 0.881923, 0.810083, 0.528718, 0.0",
+    "sampler": "er_sde"
+  },
+  "files": [
+    "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+    "loras/p-h3-image_lora_bf16.safetensors",
+    "text_encoders/p-h3-image_text_encoder_int8_convrot.safetensors",
+    "vae/p-h3-image_vae_int8_convrot.safetensors"
+  ],
+  "download": {
+    "repo": "PrunaAI/P-H3-Image-Comfy",
+    "revision": "44a0fb73f299da1bb715bdb5ff59ce3fd3c6f543",
+    "files": [
+      {
+        "file": "loras/p-h3-image_lora_bf16.safetensors",
+        "gb": 1.96
+      },
+      {
+        "file": "text_encoders/p-h3-image_text_encoder_int8_convrot.safetensors",
+        "gb": 5.12
+      },
+      {
+        "file": "vae/p-h3-image_vae_int8_convrot.safetensors",
+        "gb": 3.15
+      }
+    ],
+    "optional": "text_encoders/p-h3-image_prompt_upsampler_w4a8.safetensors (6.72 GB): prompt upsampler, not used by the app"
+  },
+  "vram_gb": 16,
+  "est_s": 90,
+  "role": "temporary stand-in for H3-Image: same family as the H3 video model. Untested here (speed, memory and quality are unknown)",
+  "licence": {
+    "licence_id": "MiniMax H3 Community Licence (model derivative of MiniMax H3)",
+    "licence_url": "https://huggingface.co/PrunaAI/P-H3-Image-Comfy/blob/main/LICENSE",
+    "commercial": "conditions",
+    "territory_excluded": [
+      "EU",
+      "UK",
+      "KR",
+      "US"
+    ],
+    "output_rules": [
+      "outputs may not be used to improve any other AI model"
+    ],
+    "obligations": [
+      "Obtain any required written authorization for your own use."
+    ],
+    "note": "Review the upstream terms and obtain any required access or authorization yourself.",
+    "verified_on": "2026-11-13"
+  }
+}

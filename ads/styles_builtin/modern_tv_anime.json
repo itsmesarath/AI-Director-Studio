@@ -1,0 +1,31 @@
+{
+  "slug": "modern_tv_anime",
+  "name": "Modern TV anime",
+  "description": "Crisp digital line and clean colour, soft gradient shading, glow and light effects, clean digital compositing and expressive, polished character acting. Lighting: Bright day, Sunset or Night. Usable for any scene, character or environment.",
+  "style_addon": "=== STYLE PROFILE: Modern TV anime ===\nGeneral-purpose: apply this look to whatever scene, character or environment the shot describes. Characters, places and story come only from the shot.\n\nVISUAL LOOK\n- Characters: crisp, thin digital line art with tapered ends; flat colour with a hard-edged cel shadow plus a soft gradient laid over the top (lighter toward the light); detailed eyes with layered gradient irises and bright highlight shapes; glossy hair with a clean highlight band; clean, fashionable clothes with crisp folds.\n- Backgrounds: digitally painted, sharp and detailed, with clean perspective, crisp signage and textures, and a soft painted sky.\n- Compositing: clean and bright, with a gentle bloom on light sources and highlights, soft light rays through windows, a little colour grading per scene, and a subtle background softening behind close-ups.\n- Effects: glowing particles, light streaks and lens-style glints drawn as clean digital shapes.\n\nCOLOUR SCRIPT\n- Clean, saturated and bright: clear sky blues, fresh greens, warm skin, high-key highlights; each scene graded toward one tone (warm afternoon gold, cool evening blue).\n\nLIGHT\n- Clear key and rim light: a bright rim on hair and shoulders, soft gradient light across faces, glow around lamps and screens.\n\nCOMPOSITION\n- Clean, readable layouts: medium shots and close-ups for dialogue, Dutch angles for tension, wide establishing shots of detailed places, foreground objects softly out of focus.\n- Framing: as the shot asks. Eye-level unless the shot asks for another height.\n\nMOTION (VIDEO)\n- Cadence: dialogue on twos and threes with clean in-betweens; key action and effects on ones; polished, controlled motion.\n- Expressive acting with clear poses: a head turn with hair following through, a blink, a hand gesture held on its strongest pose. Gentle squash and stretch in reactions and jumps.\n- Holds: a held close-up with only eyes, hair and the light moving; a slow push in on a held drawing for an emotional beat.\n- Action: dynamic smear frames, motion blur streaks and impact flashes; quick camera moves follow the action.\n- Camera habits: digital camera moves over the composite (slow push, pan, parallax between foreground, character and background), focus shifts between layers, a soft camera shake on impacts. Changes of view come from cuts.\n\nDEFAULT SOUND\n- Clean location ambience and crisp sound effects; a modern pop, piano or orchestral score in non_diegetic_music, or N/A.",
+  "scene_direction": "STYLE PROFILE: Modern TV anime.\n\nApply this look to the entire clip, image or video:\nCrisp digital anime characters (thin clean line, flat colour with cel shading and a soft gradient on top, glossy highlights) composited cleanly over sharp, detailed digital backgrounds with gentle bloom and light rays. Clean, bright, saturated colour graded per scene. Polished motion on twos and threes, action on ones with smears, digital camera moves with parallax and focus shifts. Characters, places and story come only from the shot.",
+  "still_image_preamble": "A still in the Modern TV anime look. Any character is a crisp digital anime drawing: thin clean line art, flat colour with a hard cel shadow and a soft gradient over it, detailed gradient eyes, glossy hair highlights. The environment is a sharp, detailed digital painting with clean perspective. Clean bright compositing with a gentle bloom on lights and highlights; clean, saturated colour. A place with nobody named in it is an empty, uninhabited, digitally painted environment plate, with the whole frame given to the setting. A character alone on a plain background is the drawing alone, evenly lit.",
+  "medium_line": "Modern digital 2D anime: crisp clean line art, flat colour with soft gradient shading and gentle glow, composited cleanly over detailed digital backgrounds.",
+  "look": "Modern digital 2D anime: crisp clean line art, flat colour with a soft gradient over the cel shading, bright clean highlights and a gentle bloom, composited cleanly beside detailed, sharply painted digital painting.",
+  "drawn": true,
+  "variants": [
+    {
+      "key": "bright_day",
+      "name": "Bright day",
+      "style_addon": "LIGHTING: BRIGHT DAY\n- Bright clear daylight, sky blue and white clouds, crisp shadows, glossy highlights, fresh saturated colour, soft light rays through windows and trees.\n- Motion: clouds drift, leaves flicker in the light, light sparkles on glass and water.",
+      "still_image_preamble": "Lighting: bright clear daylight, a clean blue sky with white clouds, crisp shadows, glossy highlights, soft light rays."
+    },
+    {
+      "key": "sunset",
+      "name": "Sunset",
+      "style_addon": "LIGHTING: SUNSET\n- Low orange sun, a warm gradient sky into violet, strong rim light on hair and shoulders, long shadows, a warm grade over the whole frame and a soft bloom around the sun.\n- Motion: the sun's glare shimmers, birds cross the sky, hair lifts in the evening breeze.",
+      "still_image_preamble": "Lighting: a sunset, low orange sun, a warm gradient sky into violet, strong warm rim light, long shadows, soft bloom."
+    },
+    {
+      "key": "night",
+      "name": "Night",
+      "style_addon": "LIGHTING: NIGHT\n- Deep blue night with a cool grade, glowing streetlamps and screens, bright cool rim light, light particles in the air, reflections on wet ground.\n- Motion: lights glow and pulse softly, particles drift, reflections ripple.",
+      "still_image_preamble": "Lighting: a deep blue night, glowing streetlamps and screens, a cool rim light, drifting light particles, reflections on wet ground."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "flux3_klein",
+  "label": "FLUX.3 Image Klein (distilled, 16 steps)",
+  "family": "flux3_klein",
+  "steps": [
+    "cast",
+    "world",
+    "frames"
+  ],
+  "max_refs": 10,
+  "comfy": {
+    "unet": "flux3-image-klein-bf16.safetensors",
+    "clip": "qwen3vl_4b_bf16.safetensors",
+    "vae": "flux2-vae.safetensors"
+  },
+  "defaults": {
+    "steps": 16,
+    "cfg": 1.0
+  },
+  "files": [
+    "diffusion_models/flux3-image-klein-bf16.safetensors",
+    "text_encoders/qwen3vl_4b_bf16.safetensors",
+    "vae/flux2-vae.safetensors"
+  ],
+  "vram_gb": 8,
+  "est_s": 10,
+  "role": "Frames bake-off contender (up to 10 references)",
+  "licence": {
+    "licence_id": "FLUX Kommunity License v1.0",
+    "licence_url": "https://huggingface.co/black-forest-labs/flux-3-image-klein",
+    "commercial": "cap:5000000",
+    "territory_excluded": [],
+    "output_rules": [
+      "outputs may be used commercially only while gross revenue (with affiliates) is under US$5M"
+    ],
+    "obligations": [
+      "review_before_publish",
+      "ai_disclosure"
+    ],
+    "needs_owner_acceptance": true,
+    "verified_on": "2026-11-12"
+  },
+  "notes": "Transformer = black-forest-labs/flux-3-image-klein model.safetensors (gated; the -comfy repo needs its own acceptance). Text encoder = Qwen3-VL-4B-Instruct (Apache-2.0, same sha as Comfy-Org/Qwen3-VL and Mage-Flow), VAE = ae.safetensors = flux2-vae (same sha). BFL says always run a prompt upsampler: use the local Qwen3.5 VLM with BFL's system prompt."
+}

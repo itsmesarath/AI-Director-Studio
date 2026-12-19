@@ -1,0 +1,31 @@
+{
+  "id": "walk_and_talk",
+  "label": "Walk and talk",
+  "kind": "scene",
+  "coverage": "walk_and_talk",
+  "target_s": 30,
+  "description": "Two characters walk side by side; the camera moves with them on one side.",
+  "idea": "{A} and {B} walk and talk",
+  "needs": {
+    "cast": [
+      "?Hero",
+      "?Friend"
+    ],
+    "location": "?Path"
+  },
+  "blocking": {
+    "?Hero": [
+      -0.5,
+      0.0
+    ],
+    "?Friend": [
+      0.5,
+      0.0
+    ]
+  },
+  "lens_profile": {
+    "default_mm": 35,
+    "min_mm": 24,
+    "max_mm": 85
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "flux2_klein_base_360",
+  "label": "FLUX.2 [klein] base 4B + 360 ERP outpaint LoRA",
+  "family": "flux2_klein",
+  "steps": [
+    "world"
+  ],
+  "max_refs": 4,
+  "comfy": {
+    "unet": "flux-2-klein-base-4b.safetensors",
+    "clip": "qwen_3_4b.safetensors",
+    "vae": "flux2-vae.safetensors"
+  },
+  "defaults": {
+    "steps": 28,
+    "cfg": 4.0,
+    "loras": [
+      [
+        "flux-2-klein-4B-360-erp-outpaint-lora_V1.safetensors",
+        1.0
+      ]
+    ]
+  },
+  "files": [
+    "diffusion_models/flux-2-klein-base-4b.safetensors",
+    "loras/flux-2-klein-4B-360-erp-outpaint-lora_V1.safetensors"
+  ],
+  "vram_gb": 13,
+  "est_s": 60,
+  "role": "360 panorama outpaint (2:1 ERP canvas)",
+  "licence": {
+    "licence_id": "Apache-2.0",
+    "licence_url": "https://huggingface.co/nomadoor/flux-2-klein-4B-360-erp-outpaint-lora",
+    "commercial": "yes",
+    "territory_excluded": [],
+    "output_rules": [],
+    "obligations": [],
+    "verified_on": "2026-11-12"
+  }
+}

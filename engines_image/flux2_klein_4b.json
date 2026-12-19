@@ -1,0 +1,38 @@
+{
+  "id": "flux2_klein_4b",
+  "label": "FLUX.2 [klein] 4B (distilled, 4 steps)",
+  "family": "flux2_klein",
+  "steps": [
+    "cast",
+    "world",
+    "frames"
+  ],
+  "max_refs": 4,
+  "comfy": {
+    "unet": "flux-2-klein-4b.safetensors",
+    "clip": "qwen_3_4b.safetensors",
+    "vae": "flux2-vae.safetensors"
+  },
+  "defaults": {
+    "steps": 4,
+    "cfg": 1.0
+  },
+  "files": [
+    "diffusion_models/flux-2-klein-4b.safetensors",
+    "text_encoders/qwen_3_4b.safetensors",
+    "vae/flux2-vae.safetensors"
+  ],
+  "vram_gb": 13,
+  "est_s": 15,
+  "role": "backup for Cast and Frames",
+  "licence": {
+    "licence_id": "Apache-2.0",
+    "licence_url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B",
+    "commercial": "yes",
+    "territory_excluded": [],
+    "output_rules": [],
+    "obligations": [],
+    "verified_on": "2026-11-12",
+    "note": "4B only; the 9B and dev models are non-commercial and are not offered"
+  }
+}
