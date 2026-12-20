@@ -81,6 +81,11 @@ def suggest(root, body, styles, infer, model, runner=None, production=None, choo
         raise ValueError("Write a request of up to 2,000 characters.")
     from . import agent_work, agent_recovery
     if "inspect" not in body and "issue" not in body:
+        from . import reference3d
+        if p["shots"] and reference3d.wants(message):
+            proposal=studio_agent.execute(root,p,dict(action="ltx_reference"),message,[],infer,model,runner)
+            _current(root,body)
+            return proposal
         command, profile = video_profiles.request(message, body.get("history"))
         if command:
             reply = video_profiles.answer(p, body, message, infer, model, command, profile)

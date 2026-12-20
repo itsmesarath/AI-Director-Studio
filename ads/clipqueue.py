@@ -50,7 +50,7 @@ class ClipQueue:
             if c.get("quality") not in ("preview", "final", "pih3_1080", "ltx25", "ltx25_hd") or str(c.get("count",1)) != "1":
                 raise ValueError("Queue single clips only. Start native sequences on the clip card.")
             seen.add(sid)
-            req = {key: c[key] for key in ("id", "confirm", "quality", "prompt", "built_sha","review_ack","prediction_ack","sequence_key","ltx_prompt") if key in c}
+            req = {key: c[key] for key in ("id", "confirm", "quality", "prompt", "built_sha","review_ack","prediction_ack","sequence_key","ltx_prompt","reference_mode","reference_sha") if key in c}
             req["seed"] = RUNS.seed_for(c)
             items.append({"id": sid, "quality": req["quality"], "seed": req["seed"], "state": "waiting"})
             requests.append(req)

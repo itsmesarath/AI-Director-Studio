@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 from . import links as LK, project as P, sequence, predictive, motion_guide, visual_refs
-from . import runs, ltx_graph as LG, compile as CP, budget, runlog
+from . import runs, ltx_graph as LG, compile as CP, budget, runlog, reference3d
 
 SIZES = dict(EWS="extreme wide", WS="wide", MWS="medium wide", MS="medium",
              MCU="medium close", CU="close-up", ECU="extreme close-up")
@@ -15,10 +15,11 @@ def _sentence(value):
     return line + "." if line and line[-1] not in '.!?”"' else line
 
 
-def prompt(p, ids):
+def prompt(p, ids, reference=None):
     """Use LTX prose, retaining real cuts while keeping continuous moves in one take."""
     script = p.get("text", {})
     text = [_sentence(script.get("style"))]
+    views = iter(reference["views"]) if reference else None
     previous_sound = ""
     for i, sid in enumerate(ids):
         sh = p["shots"][sid]
@@ -33,6 +34,9 @@ def prompt(p, ids):
         for j, cut in enumerate(sh.get("cuts") or [{"action": sh.get("action")}]):
             frame = cut.get("framing") or cut.get("size") or ""
             frame = re.sub(r"^(EWS|WS|MWS|MS|MCU|CU|ECU)\b", lambda m: SIZES[m[1]]+" shot", frame)
+            if reference:
+                view = next(views)
+                frame = reference3d.framing(reference, view, SIZES.get(cut.get("size"),"wide"))
             duration = cut.get("end", sh["length_s"]) - cut.get("start", 0)
             timing = f" for {duration:g} seconds"
             if j or i and not continuous:
@@ -43,6 +47,9 @@ def prompt(p, ids):
                 text.append(_sentence("Hold a " + (frame or "single view") + timing))
             if not j and opening and not (i and continuous):
                 text.append(_sentence(opening))
+            if reference and reference["subject"]=="coupe" and view["motion"]=="slide" and not view["continue_view"]:
+                direction = "right to left" if reference["mirror"] else "left to right"
+                text.append(f"The same coupe slides {direction} across the bend, smoke trailing from its rear tires.")
             subject = cut.get("subject")
             if subject and str(subject).lower() not in str(cut.get("action", "")).lower():
                 text.append(_sentence("In view, " + str(subject)))
@@ -83,8 +90,10 @@ def _count(value):
     return int(value)
 
 
-def card(root, p, sid, runner, profiles, quality, count, seed):
+def card(root, p, sid, runner, profiles, quality, count, seed, reference_mode=None):
     from . import shotruns as SR
+    if reference_mode is not None and (not isinstance(reference_mode, str) or reference_mode not in LG.GUIDED):
+        raise ValueError("Select Cinematic or Close match for 3D guidance.")
     order = P.film_order(p)
     pos = order.index(sid)
     count = _count(count)
@@ -110,7 +119,7 @@ def card(root, p, sid, runner, profiles, quality, count, seed):
         elif P.render_only(LK._kept(p,prev["shot"])):
             errors.append("Use artwork for the opening. A 3D take is a motion guide only.")
         notes.append("A separate LTX continuation uses the last visible frame only. Select both shots together for continuous motion and audio.")
-    else:
+    elif not reference_mode:
         still = SR._approved_still(p, sid)
         if still and (P.render_only(still) or LK.still_state(p, sid)["state"] != "approved"):
             errors.append("Approve a current opening image before using it with LTX-2.5.")
@@ -130,7 +139,7 @@ def card(root, p, sid, runner, profiles, quality, count, seed):
                                for report in predictions for r in report["risks"]]
         prediction["confirm"] = any(report["confirm"] for report in predictions)
         prediction["key"] = sequence.digest([report["key"] for report in predictions])
-        notes.append("One generation, split into draft takes at planned times. Only the opening of the first shot can guide the image. Review where the model actually cuts.")
+        notes.append("One generation, split into draft takes at planned times. Review where the model actually cuts.")
     total = sum(s["frames"] for s in segments)
     frames = ((total + 7)//8)*8 + 1
     if frames > 1000:
@@ -141,7 +150,11 @@ def card(root, p, sid, runner, profiles, quality, count, seed):
     low = SR.low_memory_note(budget.reading(runner))
     if low:
         notes.append(low)
-    text = prompt(p, ids)
+    scene = None
+    if reference_mode:
+        scale = 2 if quality == LG.HD else 1
+        scene = reference3d.plan(p, segments, prof["width"]//scale, prof["height"]//scale, frames)
+    text = prompt(p, ids, scene)
     if not text:
         errors.append("Describe the shot before making the clip.")
     opening = {k: still.get(k) for k in ("file", "n", "sha256")} if still else None
@@ -152,12 +165,19 @@ def card(root, p, sid, runner, profiles, quality, count, seed):
         speakers.add(CP.NARRATOR)
     guide = motion_guide.active(p["shots"][sid])
     token = sequence.digest([p["created"], segments, text, quality, prof, opening, prev, prediction["key"]])
+    if reference_mode:
+        if prev or LK.carries(p, sid) or LK.opens_on_prev(p, sid):
+            errors.append("Include the preceding shot in the 3D sequence or choose an independent opening.")
+        token = sequence.digest([token, scene, reference_mode])
+        notes.append("The whole 3D video guides LTX. Opening stills are skipped. Check the motion and cuts before keeping takes.")
+        prof = dict(prof, steps=len(LG.GUIDED[reference_mode].split(","))-1 + (3 if scale==2 else 0))
     return dict(quality=quality, profiles=profiles, profile=prof, engine=quality, missing_models=missing,
                 minutes=budget.safe(lambda: runlog.estimate_minutes(history, "clip", quality, frames=frames)),
                 memory=budget.card(runner, history, quality, prof["width"], prof["height"], "clip"),
                 rev=p["rev"], created=p["created"],
                 sequence_key=token, segments=segments, available=order[pos:pos+4],
-                clip_from="previous" if prev else "still" if still else "text", still=opening,
+                reference_plan=scene, reference_mode=reference_mode,
+                clip_from="reference_3d" if scene else "previous" if prev else "still" if still else "text", still=opening,
                 open_prev=prev, carry=None, refs=None, blocked=" ".join(errors), notes=notes, prediction=prediction,
                 seed=seed, seed_note=runs.seed_note(seed, "take"), confirm=getattr(runner, "clip_confirm", "QUEUE"),
                 motion_guide=motion_guide.summary(guide) if guide else None,
@@ -173,10 +193,10 @@ def job(root, name, runner, body, d, start):
         raise P.Conflict("The film changed while preparing the LTX sequence.")
     sid = body["id"]
     if body.get("end_version") is not None or body.get("blender_take") is not None:
-        raise ValueError("LTX-2.5 uses text or one opening image. Clear the ending frame or 3D take.")
+        raise ValueError("Clear the ending frame or legacy 3D take. Use Video guidance to build an LTX reference.")
     if body.get("prompt") is not None:
         raise ValueError("Reopen the LTX-2.5 card to review the video prompt.")
-    if (len(d["segments"]) > 1 or body.get("sequence_key") is not None or "ltx_prompt" in body) and (
+    if (d.get("reference_plan") or len(d["segments"]) > 1 or body.get("sequence_key") is not None or "ltx_prompt" in body) and (
             body.get("sequence_key") != d["sequence_key"]):
         raise P.Conflict("The LTX sequence changed. Reopen the clip card.")
     words = body.get("ltx_prompt", d["prompt"]["text"])
@@ -204,12 +224,16 @@ def job(root, name, runner, body, d, start):
             inputs["still"] = None
         rows.append(dict(s, inputs=inputs))
     edited = words != d["prompt"]["text"]
-    return dict(target=dict(kind="clip", id=sid), engine=d["engine"], quality=d["quality"],
+    job = dict(target=dict(kind="clip", id=sid), engine=d["engine"], quality=d["quality"],
                 seed=runs.seed_for(body), prompt=words, prompt_edited=edited,
                 prompt_source="ltx" if edited else "built", prompt_form="ltx_prose",
                 frames=d["prompt"]["frames"], clip_seconds=d["prompt"]["seconds"],
                 width=d["profile"]["width"], height=d["profile"]["height"], profile=d["profile"],
-                still=d["still"], segments=rows, made_from=rows[0]["inputs"], carry=None), first, {}
+                still=d["still"], segments=rows, made_from=rows[0]["inputs"], carry=None)
+    if d.get("reference_plan"):
+        ref = job["reference_3d"] = reference3d.verify(root, name, d, body)
+        return job, None, {"reference_path": str(Path(P.folder(root, name)) / ref["file"])}
+    return job, first, {}
 
 
 def inspect_outputs(run, files, probe):

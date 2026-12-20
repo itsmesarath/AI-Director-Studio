@@ -3,7 +3,7 @@ import re
 from . import project as P, still_review as R, shotruns, benchmark, links, visual_director
 
 EDIT_TOOLS=("camera_edit","trim_clip","grade_clip","clip_gain","sound_cue")
-TOOLS = (*EDIT_TOOLS,"animcode","cinematic_render","blender_stage","render_3d","produce_film","work_status","pause_film","correct_issue","visual_development","art_direction","film_memory",
+TOOLS = (*EDIT_TOOLS,"animcode","cinematic_render","ltx_reference","blender_stage","render_3d","produce_film","work_status","pause_film","correct_issue","visual_development","art_direction","film_memory",
          "audit_links","creative_supervision","delivery_report","progress","shot_setup","check_still","check_clip",
          "improve_still","optimize_still","spatial_edit","spatial_direction","visual_refinement","generate_still","edit_still","compare_versions","open_tool")
 PANELS = ("Assistant","Creative Director","Cast","Storyboard","Previsualization","Continuity",
@@ -13,6 +13,8 @@ PANELS = ("Assistant","Creative Director","Cast","Storyboard","Previsualization"
 
 GUIDE = """
 For an existing film use tools to do the requested work. The server supplies results, never invent them.
+Choose ltx_reference for an automatic 3D reference video, camera rehearsal and guided LTX-2.5
+generation on one to four consecutive shots. The user reviews the video before sampling.
 Use animcode for code-drawn animation, vector layers, keyframes, motion graphics or an AnimCode editor action.
 Use approved shots, the Library and selected images. Offer the resulting plan for review before export.
 For general 3D animation, Blender, Sculta prop modeling or imported GLBs use blender_stage and the shot ID.
@@ -21,7 +23,7 @@ and multi-view reconstruction from approved Library people, turnaround sheets, p
 Use single view or multi-view on request. The fit controls include shoulders, depth, jaw, nape and backpack scale.
 For a cast turntable choose spin for each character with a locked full-body camera.
 Use cinematic_render for H3 animation. The approved artwork supplies appearance. The selected
-motion guide adds approximate timing and movement cues only. Never offer 3D footage, pose images,
+motion guide adds approximate timing and movement cues only. For H3 never offer 3D footage, pose images,
 redrawn poses, facial overlays or frame retiming for the final film. Normal H3 clips need no guide.
 Use blender_stage to plan optional movement guides and render_3d for coastal motion guides only.
 Set shot and describe the requested set (coast or sandcastle), cast (landscape, crab, turtle, duo of crab and turtle,
@@ -88,6 +90,16 @@ def execute(root,p,request,message,history,infer,model,runner):
     result=dict(model=model,created=p["created"],rev=p["rev"],action="agent",tool=tool)
     def answer(text,**extra):
         return dict(result,reply=text,**extra)
+    if tool=="ltx_reference":
+        from . import reference3d
+        opts = reference3d.request(p,message,request.get("shot"))
+        card = shotruns.clip_dry_run(root,p["name"],runner,opts["shot"],quality=opts["quality"],
+                                    reference_mode=opts["reference_mode"],count=opts["count"])
+        scene = card["reference_plan"]
+        views = ", ".join(f"{v['id']} {v['view']} {v['move']}" for v in scene["views"])
+        reply = f"Planned a {scene['subject']} on the {scene['stage']} set. {views}. "
+        return answer(reply + (card["blocked"] or "Build the 3D video to review the camera moves before LTX generation."),
+                      **opts, sequence_key=card["sequence_key"], blocked=card["blocked"])
     if tool=="animcode":
         from .animcode_director import propose
         return dict(result,**propose(p,message,infer,model,request.get("context")))

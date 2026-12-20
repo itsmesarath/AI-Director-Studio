@@ -17,6 +17,7 @@ from .. import cs_server as S
 from . import authorize as AU
 from . import clipgraph as CG
 from . import ltx_graph as LG
+from . import reference3d
 from . import ideogram as ID
 from . import recipes as RC
 from . import runs as RUNS
@@ -307,11 +308,14 @@ class ComfyRunner:
             out.pop("preview")  # Preview is the turbo LoRA's
         return out
 
-    def _clip_graph(self, name, job, first_frame, tail=None):
+    def _clip_graph(self, name, job, first_frame, tail=None, reference_path=None):
         model = core.DEFAULT_SETTINGS["models"][0]
         prefix = S._safe_prefix(f"ai_director_studio/{RUNS.out_slug(name)}/clips/{RUNS.out_slug(job['target']['id'])}_{job['quality']}_s{job['seed']}")
         if job["quality"] in (LG.DEFAULT, LG.HD):
-            return LG.graph(job, S._to_token(os.path.abspath(first_frame)) if first_frame else None, prefix)
+            ref = job.get("reference_3d")
+            source = reference3d.stage_input(folder_paths.get_input_directory(), ref, reference_path) if ref else None
+            return LG.graph(job, S._to_token(os.path.abspath(first_frame)) if first_frame else None, prefix,
+                            reference=source)
         if job.get("refs"):  # a clip from reference pictures (clipgraph.ref_graph): no first frame, no carried frames
             g = CG.ref_graph(model["comfy"], job["profile"], job["prompt"], job["frames"], job["seed"], [S._to_token(os.path.abspath(f)) for f in job["refs"]], prefix,
                              fps=model.get("fps", 24))
@@ -339,15 +343,15 @@ class ComfyRunner:
             raise ValueError("H3 accepts motion cues only from 3D. Reopen this clip on its approved artwork.")
         return CG.time_ending(g,job["end_guide"]["frame"]) if end else g
 
-    async def check_clip(self, name, job, first_frame, tail=None):
-        v = await S._validate(self._clip_graph(name, job, first_frame, tail))
+    async def check_clip(self, name, job, first_frame, tail=None, reference_path=None):
+        v = await S._validate(self._clip_graph(name, job, first_frame, tail, reference_path))
         valid = v["valid"] and not (job.get("segments") and v.get("node_errors"))
         return {"valid": bool(valid), "error": "" if valid else str(v.get("error") or v.get("node_errors"))[:600]}
 
-    async def start_clip(self, name, job, first_frame, tail=None):
+    async def start_clip(self, name, job, first_frame, tail=None, reference_path=None):
         if ID.Remote().busy():  # the two ComfyUIs share one card: a clip waits for an Ideogram picture to end
             raise RuntimeError("The Ideogram ComfyUI is making a picture. Start the clip when it has finished: the two share the graphics card.")
-        g = self._clip_graph(name, job, first_frame, tail)
+        g = self._clip_graph(name, job, first_frame, tail, reference_path)
         v = await S._validate(g)
         if not v["valid"] or (job.get("segments") and v.get("node_errors")):
             raise RuntimeError("ComfyUI did not accept the graph: " + str(v)[:800])
@@ -381,7 +385,8 @@ class ComfyRunner:
         for out in (item.get("outputs") or {}).values():
             for it in (out.get("images") or []) + (out.get("videos") or []) + (out.get("gifs") or []):
                 ext = os.path.splitext(it.get("filename", ""))[1].lower()
-                if ext in S.VID_EXT:
+                # LoadVideo also publishes an input preview in prompt history.
+                if ext in S.VID_EXT and it.get("type", "output") == "output":
                     videos.append(os.path.join(out_dir, it.get("subfolder", ""), it["filename"]))
                 elif ext == ".png" and it.get("type", "output") == "output":  # the lossless tail (save_tail), in frame order
                     tail.append(os.path.join(out_dir, it.get("subfolder", ""), it["filename"]))

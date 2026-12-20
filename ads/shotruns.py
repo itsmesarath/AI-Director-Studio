@@ -560,7 +560,7 @@ def collect_layout(root, p, run, files):
 
 
 # ---------------------------------------------------------------- the clip
-def clip_dry_run(root, name, runner, shot_id, quality=None, seed=None, count=1):
+def clip_dry_run(root, name, runner, shot_id, quality=None, seed=None, count=1, reference_mode=None):
     """Everything the clip's run card shows. Never queues. `seed` is the seed the run would be asked for, when one is.
     A shot set to start from reference pictures (LK.from_refs) gets the reference clip's card: its pictures in order
     (`refs`), the runner's ref_profiles, and the engine id h3_ref_<quality>. A shot set to open on its still with
@@ -581,7 +581,9 @@ def clip_dry_run(root, name, runner, shot_id, quality=None, seed=None, count=1):
     if not quality and LG.DEFAULT in offered:
         quality = LG.DEFAULT
     if quality in (LG.DEFAULT, LG.HD) and quality in offered:
-        return ltx.card(root, p, shot_id, runner, offered, quality, count, seed)
+        return ltx.card(root, p, shot_id, runner, offered, quality, count, seed, reference_mode)
+    if reference_mode is not None:
+        raise ValueError("Select an installed LTX-2.5 profile for 3D reference video.")
     if str(count) != "1":
         raise ValueError("Select LTX-2.5 to generate several shots in one pass.")
     carry = CUT.carry_plan(p, shot_id)
@@ -1509,7 +1511,10 @@ def _clip_job(root, name, runner, body, start=False):
     """The job of one clip, for its check or its start. A clip that opens on the last frame of the shot before has that
     frame cut out here: at the check into the work folder, at the start (after the confirm word) into the project's
     media, where the take records it."""
-    d = clip_dry_run(root, name, runner, body["id"], quality=body.get("quality"), seed=body.get("seed"), count=body.get("count",1))
+    d = clip_dry_run(root, name, runner, body["id"], quality=body.get("quality"), seed=body.get("seed"),
+                     count=body.get("count",1), reference_mode=body.get("reference_mode"))
+    if body.get("reference_sha") is not None and not d.get("reference_plan"):
+        raise ValueError("Reopen the 3D reference card before making this clip.")
     if d["blocked"]:
         raise ValueError(d["blocked"])
     if start or body.get("_queue_check"):
@@ -1667,6 +1672,8 @@ def collect_clip(root, p, run, video_file, latent_file, facts=None, tail_files=N
         prov["end_guide"] = run["end_guide"]
     if run.get("motion_guide"):
         prov["motion_guide"]=run["motion_guide"]
+    if run.get("reference_3d"):
+        prov["reference_3d"] = run["reference_3d"]
     if run.get("visual_repair"):
         prov["visual_repair"]=run["visual_repair"]
     if run.get("ref_inputs"):  # made from reference pictures: which ones (item, version, file hash, the place's crop); it has no still

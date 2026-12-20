@@ -1,4 +1,4 @@
-AI Director Studio   /   Windows 1.62.0
+AI Director Studio   /   Windows 1.63.0
 
 Open AI Director Studio from Start. On first launch the two local services may need a few minutes. Choose Model Center on the first film screen or under Settings. Choose only the packages you need and review their terms before approving each download.
 
@@ -8,6 +8,9 @@ For local English dialogue and narration choose Kokoro in Model Center. Music, a
 
 Multi-shot video
 In a 24 fps project, open the first shot and choose Make the clip. Under Shots in one generation, select up to four consecutive shots. Review the combined prompt before confirming. Studio divides the result into draft takes at the planned times. Check each take because the model can place camera cuts earlier or later.
+
+3D reference video
+In Ask Director, choose Tools and then 3D reference video. Select one to four consecutive shots and build the reference. Review the silent rehearsal before starting LTX-2.5. Choose Close match for stronger motion guidance or Cinematic for more freedom to restyle the shot. Use Edit shot to change the camera plan. The 3D worker requires OpenGL 3.3.
 
 Troubleshooting
 If setup loses the connection, retry in the same folder to reuse verified downloads. Plan for 23 GB free during the initial installation. The LTX-2.5 pack needs about 39.71 GB more. Other model packs require additional space. Allow extra room for projects and exports. Local model storage can be split between the Studio drive and your Ollama drive. Model Center lists the remaining files for each package.
@@ -19,7 +22,7 @@ Setup keeps Studio data in Data beside Runtime. Projects are under Data\video\us
 Repair restores the program files. Windows Settings > Apps > Installed apps can remove the application. Projects, model downloads, user preferences and shared Microsoft runtimes are retained.
 
 Sources and notices
-https://github.com/itsmesarath/AI-Director-Studio/tree/v1.62.0
+https://github.com/itsmesarath/AI-Director-Studio/tree/v1.63.0
 See Licenses\packages.lock for runtime sources, versions and hashes. The setup downloads third-party runtimes from the listed publishers. CPython and WebView2 notices are under Licenses. ComfyUI, piFlow, Spark-H3 and Studio notices are included in their respective folders.
 https://github.com/Comfy-Org/ComfyUI
 https://github.com/Lakonik/ComfyUI-piFlow

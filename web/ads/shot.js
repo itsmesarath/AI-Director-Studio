@@ -73,7 +73,7 @@ const kv = (...pairs) => h("div", { cls: "ads-kv", style: { marginTop: "8px" } }
 function confirmBlock(m, word, label, start, note, beside) {
   // The Make button alone, for a picture and for a clip: one click, one run. The page sends the confirm word with the click,
   // and the server refuses a start without it, so nothing but this button starts a run.
-  const off = () => m.error || m.card.blocked || (m.card.segments && !m.check?.valid ? "Checking the LTX workflow…" : "") || (needsDecision(m)?"Review the continuity conflict first.":"");
+  const off = () => m.error || m.card.blocked || (m.building?"Building 3D video…":m.card.reference_plan&&!m.guide?"Build the 3D reference first.":"") || (m.card.segments && !m.check?.valid ? "Checking the LTX workflow…" : "") || (needsDecision(m)?"Review the continuity conflict first.":"");
   const said = () => off() || note || "One click starts one run. Nothing is retried.";
   const go = btn(label, { main: true, disabled: !!off(), onclick: async () => { go.disabled = true; await start(word); } });
   go.style.flex = "1 0 auto";  // its words in full: Change the words beside it goes to the next line when both do not fit
@@ -148,16 +148,18 @@ export async function prepareRetake(ctx, id, plan = null) {
     ctx.S.root?.querySelector(".ads-inspector .ads-make")?.scrollIntoView({ block: "start" });
 }
 
-export async function openGuidedClip(ctx,id){
+export async function openGuidedClip(ctx,id,guide=null){
   ui.makeClip=ui.makeStill=null;
   ctx.goTo({kind:"clip",id});
-  await openClip(ctx,ctx.S.data.project.shots[id],null);
+  await openClip(ctx,ctx.S.data.project.shots[id],guide?.quality||null,null,null,null,guide?.count||1,guide?.reference_mode,guide?.sequence_key);
 }
-export async function openClip(ctx, sh, quality, why, plan = null, endVersion = null, count = 1) {
+export async function openClip(ctx, sh, quality, why, plan = null, endVersion = null, count = 1, referenceMode, buildKey) {
   const was = quality ? ui.makeClip : null;  // the quality was changed on an open panel: the wording and the seed typed there stay
   const { S, get } = ctx, m = (ui.makeClip = { rev: S.data.project.rev, card: null, check: null, error: "", note: was ? was.note : "", held: was ? was.held : null, retake: plan || was?.retake, seed: was ? was.seed : String(plan?.seed ?? ""), quality: quality || "", prompt: was ? was.prompt : null });
   const q = new URLSearchParams({ name: S.name, id: sh.id, quality: m.quality });
   q.set("count",String(count));
+  const mode=referenceMode ?? (was?.card?.segments && quality?.startsWith("ltx25") ? was.card.reference_mode : "");
+  if(mode) q.set("reference_mode",mode);
   if(endVersion){m.endVersion=endVersion;q.set("end_version",String(endVersion));}
   if (!m.quality) q.delete("quality");
   try { m.card = await get("/ads/api/shot/clip_plan?" + seedQuery(q, m)); } catch (e) { m.error = e.message; }
@@ -176,13 +178,37 @@ export async function openClip(ctx, sh, quality, why, plan = null, endVersion = 
     return openClip(ctx, sh, "pih3", why);
   }
   dropOld(m, was && was.card ? was.card.in_force : null, why || "shot");
+  if(m.card?.reference_plan && !m.card.blocked){
+    m.buildReference=async()=>{
+      if(m.building||ui.makeClip!==m)return;
+      m.building=true;m.error="";m.check=null;
+      ctx.renderInspector(false);
+      try{
+        const card=m.card;
+        const result=await ctx.post("/ads/api/shot/reference_3d_run",{
+          name:S.name,id:sh.id,quality:m.quality,count:card.segments.length,
+          reference_mode:card.reference_mode,sequence_key:card.sequence_key,confirm:"BUILD_3D_REFERENCE"
+        });
+        if(ui.makeClip!==m)return;
+        m.guide=result;
+        q.set("reference_sha",result.reference_sha);
+        m.check=await get("/ads/api/shot/clip_check?"+seedQuery(q,m));
+        if(!m.check.valid)m.error="ComfyUI does not accept this run: "+m.check.error;
+      }catch(e){m.error=e.message;}
+      finally{m.building=false;if(ui.makeClip===m)ctx.renderInspector(false);}
+    };
+    if(buildKey===m.card.sequence_key)return m.buildReference();
+    if(buildKey)m.error="The sequence changed. Review the current camera plan.";
+    ctx.renderInspector(false);
+    return;
+  }
   ctx.renderInspector(false);
   if (m.card && !m.card.blocked) {
     try { const c = await get("/ads/api/shot/clip_check?" + seedQuery(q, m)); if (ui.makeClip === m) { m.check = c; if (!c.valid) m.error = "ComfyUI does not accept this run: " + c.error; m.paint?.(); } }
     catch (e) { if (ui.makeClip === m) { m.error = e.message; m.paint?.(); } }
   }
 }
-const checked = (m) => (m.check ? (m.check.valid ? (m.check.checked ? "Workflow ready" : "Not checked (no engine host)") : "Not accepted") : m.card?.blocked || m.error ? "Blocked" : "Checking");
+const checked = (m) => (m.check ? (m.check.valid ? (m.check.checked ? "Workflow ready" : "Not checked (no engine host)") : "Not accepted") : m.card?.blocked || m.error ? "Blocked" : m.building ? "Building 3D video…" : m.card?.reference_plan ? "Build reference first" : "Checking");
 
 export function imageDirectionPanel(direction){
   if(!direction)return null;
@@ -350,10 +376,21 @@ function motionControl(ctx,sh,c,m){
 
 function ltxControls(ctx, sh, c, m){
   const choices=c.available.map((id,i)=>[String(i+1),i ? (i+1)+" shots · "+sh.id+" – "+id : "Single shot · "+id]);
+  const scene=c.reference_plan;
   return h("div",{cls:"ads-ltx"},
     field("Shots in one generation",select(null,choices,String(c.segments.length),
       v=>openClip(ctx,sh,m.quality,null,null,null,Number(v)),"Shots in one generation"),
       "One continuous soundtrack. Camera cuts follow the prompt approximately."),
+    field("Video guidance",select(null,[["","Text or opening image"],["cinematic","3D reference · Cinematic"],["close","3D reference · Close match"]],
+      c.reference_mode||"",v=>openClip(ctx,sh,m.quality,null,null,null,c.segments.length,v),"Video guidance"),
+      scene?"Cinematic gives LTX more room to restyle the scene. Close match follows the 3D shapes more closely.":"Use a 3D reference to rehearse camera and subject motion."),
+    scene?h("div",{cls:"ads-runcard"},
+      h("strong",{cls:"t-body"},scene.stage+" · "+scene.subject+" · "+scene.width+" × "+scene.height),
+      scene.views.map(v=>h("p",{cls:"t-meta"},v.id+" · "+(v.start/24).toFixed(1)+"s · "+(v.continue_view?"continue · ":"")+v.view+" · "+v.move+" · "+v.motion)),
+      m.guide?h("video",{src:ctx.media(m.guide.file),controls:true,preload:"metadata","aria-label":"3D reference preview",style:{width:"100%",maxHeight:"280px"}}):null,
+      m.buildReference && (!m.guide||m.error)?btn(m.building?"Building 3D video…":m.error?"Retry 3D reference":"Build 3D reference",{
+        disabled:!!m.building,onclick:m.buildReference}):null,
+      h("p",{cls:"t-meta"},"Local 3D preview only. Review it before starting LTX. Change camera directions in Edit shot.")):null,
     c.segments.map((row,i)=>h("div",{cls:"ads-prow"},
       h("strong",{cls:"t-mono"},row.id),
       h("span",{cls:"t-body"},row.title),
@@ -367,7 +404,8 @@ function clipPanel(ctx, sh) {
   if (!m) return null;
   const c = m.card, cp = c?.prompt, prof = c?.profile, w = cp ? cardWords(c.in_force, cp.text) : null;
   const native=c?.segments, group=native?.length>1;
-  const words=()=>native?{count:native.length,sequence_key:c.sequence_key,ltx_prompt:m.ltxText}:w.send;
+  const words=()=>native?{count:native.length,sequence_key:c.sequence_key,ltx_prompt:m.ltxText,
+    ...(c.reference_plan?{reference_mode:c.reference_mode,reference_sha:m.guide?.reference_sha}:{})}:w.send;
   const live = liveParts(m, "12px");
   return h("div", { cls: "ads-make" }, h("div", { style: { display: "flex", alignItems: "center", gap: "8px", margin: "12px 0" } }, h("p", { cls: "t-card", style: { flex: 1 } }, "Make the clip"),
       btn("", { quiet: true, icon: "x", title: "Close the clip panel", onclick: () => { ui.makeClip = null; ctx.renderInspector(false); } })),
@@ -411,13 +449,15 @@ function clipPanel(ctx, sh) {
         "Edit this run only or paste an Ask Director draft. Changing the shot range rebuilds the prompt.") :
         w ? cardText(w, "The prompt for this clip") : null,
       confirmBlock(m, c.confirm, group ? "Generate "+native.length+" shots together" : "Make the clip", async () => {
+        if(ui.makeClip!==m || (native&&!m.check?.valid))return;
         if(!reviewReady(ctx,m))return;
         try { await post("/ads/api/shot/clip_run", { name: S.name, id: sh.id, quality: m.quality, end_version:m.endVersion, motion_id:c.motion_guide?.n??null, seed: seedToSend(m.seed), confirm: c.confirm, review_ack:m.reviewAck, prediction_ack:m.predictionAck, ...words() }); ui.makeClip = null; ctx.renderInspector(false); toast(group?"Making one LTX sequence for "+native.map(s=>s.id).join(", "):`Making the clip for ${sh.id}`); ctx.watchRuns(); }
         catch (err) { if(err.message.includes("Open the clip panel to review"))toast(err.message,"info");else m.error=err.message; ctx.renderInspector(false); }
       }, group ? "Starts one GPU job. Each shot receives a draft take for review." : "Make starts one clip now. Add to queue saves this choice for a later start.", native?null:changeWords(ctx, sh, "clip")),
       !group && !c.blocked && !c.carry && !c.open_prev && ["ltx25","ltx25_hd","preview", "final", "pih3_1080"].includes(m.quality) ?
-        btn("Add to queue", { disabled: !!m.error, title: "Stage this clip in Director → Render plan",
+        btn("Add to queue", { disabled: !!m.error || !!(c.reference_plan&&!m.check?.valid), title: "Stage this clip in Director → Render plan",
           onclick: () => {
+            if(ui.makeClip!==m)return;
             if (m.error || !m.check?.valid) return toast(m.error || "Wait for the clip check to finish.", "bad");
             if(!reviewReady(ctx,m))return;
             if(needsDecision(m))return toast("Review the continuity conflict first.","info");

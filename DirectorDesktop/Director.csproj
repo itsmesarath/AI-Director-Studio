@@ -9,7 +9,7 @@
     <RootNamespace>DirectorDesktop</RootNamespace>
     <PlatformTarget>x64</PlatformTarget>
     <Product>AI Director Studio</Product>
-    <Version>1.62.0</Version>
+    <Version>1.63.0</Version>
     <ApplicationIcon>Director.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>

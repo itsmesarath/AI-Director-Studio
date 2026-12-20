@@ -18,7 +18,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("AI Director Studio Setup")]
 [assembly: AssemblyProduct("AI Director Studio")]
-[assembly: AssemblyVersion("1.62.0.0")]
+[assembly: AssemblyVersion("1.63.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 static class Install {
@@ -58,7 +58,7 @@ static class Install {
         if(size==0||offset>=size)offset=0;
         using(var request=new HttpRequestMessage(HttpMethod.Get,url)){
             if(offset>0)request.Headers.Range=new RangeHeaderValue(offset,null);
-            request.Headers.UserAgent.ParseAdd("AIDirectorStudioSetup/1.62.0");
+            request.Headers.UserAgent.ParseAdd("AIDirectorStudioSetup/1.63.0");
             using(var response=Http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,Cancel).GetAwaiter().GetResult()){
                 response.EnsureSuccessStatusCode();
                 if(response.RequestMessage.RequestUri.Scheme!="https")throw new Exception("Expected HTTPS.");
@@ -293,7 +293,7 @@ static class Install {
         if(desktop)Shortcut(Desk,Title,"--open");
         using(var key=Registry.CurrentUser.CreateSubKey(Key)){
             key.SetValue("DisplayName",Title);
-            key.SetValue("DisplayVersion","1.62.0");
+            key.SetValue("DisplayVersion","1.63.0");
             key.SetValue("DisplayIcon",Boot);
             key.SetValue("InstallLocation",Home);
             key.SetValue("UninstallString",Quote(Boot)+" --remove");
@@ -508,7 +508,7 @@ sealed class Wizard : Form {
         Font=Face(10);BackColor=ink;ForeColor=Color.White;
         FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
         StartPosition=FormStartPosition.CenterScreen;ClientSize=new Size(Px(694),Px(645));
-        TextAt("AI DIRECTOR STUDIO     /     WINDOWS   1.62.0",28,24,10,gold,true);
+        TextAt("AI DIRECTOR STUDIO     /     WINDOWS   1.63.0",28,24,10,gold,true);
         TextAt(repair?"Manage your studio":"Set up your studio",61,53,25,ForeColor,true);
         TextAt("Install the desktop app, image and video services, Python, .NET, FFmpeg and Node.js. Setup checks WebView2 and Visual C++ and installs them if needed.",122,54,10,dim);
         string gpu=Install.GPU();

@@ -9,6 +9,8 @@ FILES = json.loads(Path(__file__).with_name("model_packs.json").read_text(encodi
 DENOISE = "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
 REFINE = "0.85, 0.7250, 0.4219, 0.0"
 FPS = 24
+GUIDED = {"cinematic": "0.963, 0.909375, 0.725, 0.421875, 0.0",
+          "close": "0.909375, 0.725, 0.421875, 0.0"}
 
 
 def profiles(folder_paths):
@@ -40,7 +42,7 @@ def size(profile, aspect, hd):
     return dict(profile, width=w, height=h)
 
 
-def graph(job, first, prefix):
+def graph(job, first, prefix, *, reference=None):
     """One audio/video diffusion pass per sequence (plus optional spatial refinement).
     Split decoded samples at display boundaries before encoding, excluding grid padding.
     """
@@ -70,7 +72,19 @@ def graph(job, first, prefix):
     guider = add("LTXVDualCFGGuider", model=model, positive=cond, negative=[cond[0], 1],
                  video_cfg=1.0, audio_cfg=1.0)
     sampler = add("KSamplerSelect", sampler_name="euler_ancestral")
-    v = add("EmptyLTXVLatentVideo", width=width//scale, height=height//scale, length=frames, batch_size=1)
+    guide = job.get("reference_3d")
+    schedule = DENOISE
+    if guide is not None or reference is not None:
+        if not guide or not reference or first or guide.get("mode") not in GUIDED or (
+                guide["width"], guide["height"], guide["frames"]) != (width//scale, height//scale, frames):
+            raise ValueError("Check the 3D reference, opening mode and LTX sampling grid.")
+        pixels = add("GetVideoComponents", video=add("LoadVideo", file=reference))
+        v = add("VAEEncodeTiled", pixels=pixels, vae=vae, tile_size=512, overlap=64,
+                temporal_size=64, temporal_overlap=16)
+        # A full-noise start would erase the encoded camera and subject motion.
+        schedule = GUIDED[guide["mode"]]
+    else:
+        v = add("EmptyLTXVLatentVideo", width=width//scale, height=height//scale, length=frames, batch_size=1)
     a = add("LTXVEmptyLatentAudio", audio_vae=sound, frames_number=frames, frame_rate=FPS, batch_size=1)
     if first:
         image = add("CSLoadImagePath", path=first)
@@ -84,7 +98,7 @@ def graph(job, first, prefix):
                     strength=1.0 if stage else 0.7, bypass=False)
         av = add("LTXVConcatAVLatent", video_latent=v, audio_latent=a)
         noise = add("RandomNoise", noise_seed=42 if stage else job["seed"])
-        sigmas = add("ManualSigmas", sigmas=REFINE if stage else DENOISE)
+        sigmas = add("ManualSigmas", sigmas=REFINE if stage else schedule)
         sampled = add("SamplerCustomAdvanced", noise=noise, guider=guider, sampler=sampler,
                       sigmas=sigmas, latent_image=av)
         v = add("LTXVSeparateAVLatent", av_latent=sampled)

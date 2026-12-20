@@ -24,6 +24,7 @@ import pytest
 
 import cs_core
 from ads import clipgraph as CG
+from ads import ltx_graph as LG, reference3d
 from ads import runs as RUNS
 from conftest import ROOT
 
@@ -82,17 +83,23 @@ class _Folders:
         return [UPSCALER] if kind == "latent_upscale_models" and self.upscaler else []
 
 
-def runner(base, upscaler=True):
+def runner(base, upscaler=True, *, ltx=False):
     """The runner's clip code as it is written in ads/comfy_runner.py (clip_profiles, _clip_graph), with the old app's
     own _h3_api, _to_token and _safe_prefix, run against a stand-in for ComfyUI's folders."""
     fp = _Folders(base, upscaler)
     old = _run(_functions("cs_server.py", ["_h3_api", "_to_token", "_safe_prefix"]), {"core": cs_core, "os": os, "re": re, "folder_paths": fp})
     S = types.SimpleNamespace(_h3_api=old["_h3_api"], _to_token=old["_to_token"], _safe_prefix=old["_safe_prefix"])
-    mine = _run(_functions("ads/comfy_runner.py", ["clip_profiles", "pih3_profiles", "_clip_graph"], inside="ComfyRunner"),
-                {"core": cs_core, "S": S, "CG": CG, "RUNS": RUNS, "os": os, "shutil": shutil, "folder_paths": fp})
+    # Keep legacy H3-only cases independent of the installed LTX model pack.
+    fp.get_full_path = lambda folder, name: None
+    backend = LG if ltx else types.SimpleNamespace(DEFAULT=LG.DEFAULT, HD=LG.HD, profiles=lambda _: {})
+    mine = _run(_functions("ads/comfy_runner.py", ["clip_profiles", "pih3_profiles", "_clip_graph","clip_status"], inside="ComfyRunner"),
+                {"core": cs_core, "S": S, "CG": CG, "RUNS": RUNS, "LG":backend,"reference3d":reference3d,
+                 "os": os, "shutil": shutil, "folder_paths": fp})
+    S.VID_EXT = (".mp4",)
     cls = type("ReadRunner", (), {"UPSCALER": UPSCALER, "clip_profiles": mine["clip_profiles"], "_clip_graph": mine["_clip_graph"]})
     # The six baseline profiles run without the optional pi-H3 adapters.
     cls.pih3_profiles = mine["pih3_profiles"]
+    cls.clip_status = mine["clip_status"]
     cls.pih3_missing = lambda self: ["test environment"]
 
     return cls(), fp

@@ -1,12 +1,14 @@
 # AI Director Studio
 
-**[Download AI Director Studio v1.62.0 for Windows x64 (.exe)](https://github.com/itsmesarath/AI-Director-Studio/releases/download/v1.62.0/AI-Director-Studio-Setup-x64.exe)** · [Installation steps](#install-on-windows) · [Changelog](#changelog) · [SHA-256 checksum](https://github.com/itsmesarath/AI-Director-Studio/releases/download/v1.62.0/AI-Director-Studio-Setup-x64.exe.sha256)
+**[Download AI Director Studio v1.63.0 for Windows x64 (.exe)](https://github.com/itsmesarath/AI-Director-Studio/releases/download/v1.63.0/AI-Director-Studio-Setup-x64.exe)** · [Installation steps](#install-on-windows) · [Changelog](#changelog) · [SHA-256 checksum](https://github.com/itsmesarath/AI-Director-Studio/releases/download/v1.63.0/AI-Director-Studio-Setup-x64.exe.sha256)
 
 Windows 10 or 11 (64-bit) · 12.6 MB web installer · Internet required · 23 GB free for setup, plus space for models
 
 AI Director Studio is a local-first filmmaking workspace for **ComfyUI**. Turn a screenplay into a shot list, build a library of characters and sets, and carry approved frames from one shot into the next. Compare takes, inspect the references that produced them, then assemble the cut.
 
 Studio defaults to **[LTX-2.5 Preview](docs/LTX-2.5.md)**. Select up to four consecutive shots for one native audio and video generation. Studio divides the result into draft takes at the planned times. Try the [20-second mountain drive](docs/Filmmaking.md#try-a-20-second-mountain-drive).
+
+In **Ask Director**, try **“Build a 3D reference video for S01 through S04 and guide LTX-2.5.”** Studio plans the cameras, renders a local rehearsal and lets you watch it before generating the sequence. See [3D reference video](docs/LTX-2.5.md#3d-reference-video) for setup and limits.
 
 You can also animate a scene directly in the browser with **AnimCode**. The starter scenes run without a GPU, model downloads, or an API key.
 
@@ -38,6 +40,15 @@ Get-FileHash .\AI-Director-Studio-Setup-x64.exe -Algorithm SHA256
 If a download is interrupted, retry in the same folder. The installed version uses local ports 18188 and 18189. **Studio maintenance** in the Start menu lets you stop the services or repair the installation. Back up the entire **Data** folder before moving or upgrading Studio.
 
 ## Changelog
+
+### [v1.63.0](https://github.com/itsmesarath/AI-Director-Studio/releases/tag/v1.63.0)
+
+- **3D reference video for LTX-2.5.** Ask Director to build a reference for one to four consecutive shots. Studio stages the subject, plans camera movement and renders a silent video for you to review before generation.
+- **Two guidance modes.** Choose **Close match** to follow the 3D geometry more closely or **Cinematic** for more freedom with lighting and surfaces. The complete reference video guides the first LTX sampling pass.
+- **Camera continuity.** A continuous push-in starts from the previous view. Guided prompts use the planned angle, and each draft records its reference and camera plan.
+- **Safer imports.** Studio checks the reference before generation and keeps the input preview out of the generated takes.
+
+[Windows ZIP with installer, checksum and guide](https://github.com/itsmesarath/AI-Director-Studio/releases/download/v1.63.0/AI-Director-Studio-1.63.0-Windows-x64.zip) · [Compare changes since v1.62.0](https://github.com/itsmesarath/AI-Director-Studio/compare/v1.62.0...v1.63.0)
 
 ### [v1.62.0](https://github.com/itsmesarath/AI-Director-Studio/releases/tag/v1.62.0)
 
@@ -135,7 +146,7 @@ The source includes the original Continuity Studio nodes, the rebuilt AI Directo
 | LTX-2.5 video | Choose the LTX-2.5 pack in Model Center. Use a ComfyUI version with native LTX-2.5 nodes and install FFmpeg with ffprobe. See [the multi-shot guide](docs/LTX-2.5.md). |
 | Legacy H3 video | Use the main ComfyUI instance with the matching H3 model files. The pi-H3 workflow also uses ComfyUI-piFlow and compatible Spark H3 nodes. Check [the graph builder](ads/clipgraph.py) and [model manifest](ads/model_packs.json) for exact dependencies. |
 | Video and audio export | Install [FFmpeg](https://ffmpeg.org/) with `ffprobe` beside it. Add the directory to `PATH` or set `ADS_FFMPEG` to the full executable path. |
-| 3D and vision tools | Blender Stage needs Blender. Tidelands uses ModernGL and glcontext in the worker's Python environment. Depth, segmentation, character analysis and narration use separate packages. |
+| 3D and vision tools | Blender Stage needs Blender. Tidelands and LTX 3D reference video use ModernGL and glcontext in the worker's Python environment. Depth, segmentation, character analysis and narration use separate packages. |
 | Cloud assistance | Optional provider integrations use your own accounts. Check the selected model, what material will be sent and any usage charges before approving a request. |
 
 The development setup used ComfyUI 0.45 for the main service and 0.48 for the separate Ideogram service. These are reference versions. Engine compatibility, VRAM and disk needs depend on the selected models, resolution and installed nodes. Several optional workers and the [example Windows launchers](launchers/) assume a specific Windows folder layout. Review those paths before use.

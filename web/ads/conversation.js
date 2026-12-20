@@ -204,6 +204,7 @@ export function askDirector(ctx,linked,open){
       btn(fresh?"Make a film from scratch":"Compare three looks",{main:true,onclick:visit(()=>develop())}),
       btn("Character Identity",{onclick:visit(()=>characterIdentity(ctx))}),
       btn("Video profiles",{onclick:visit(()=>submit("List video profiles"))}),
+      !fresh?btn("3D reference video",{onclick:visit(()=>prompt("Build a 3D reference video for LTX-2.5 using "+p.scenes.flatMap(sc=>sc.shots).slice(0,4).join(", ")))}):null,
       !fresh?btn("Art direction",{onclick:visit(()=>artDirection(ctx,"",()=>modal.remove()))}):null,
       !fresh?btn("Creative supervision",{onclick:visit(()=>go("creativeReview"))}):null,
       !fresh?btn("Coastal motion",{onclick:visit(()=>prompt("Render "+p.scenes.flatMap(sc=>sc.shots)[0]+" with Tidelands 3D"))}):null,
@@ -386,6 +387,12 @@ export function askDirector(ctx,linked,open){
         modal.remove();
         if(S.tab!=="animcode"||S.page)ctx.setTab("animcode");
         S.root.querySelector(".ac-work")?.acceptDirection(r);
+      }});
+      if(r.tool==="ltx_reference")return btn(r.blocked?"Review LTX settings":"Build & review 3D reference",{main:true,onclick:async()=>{
+        if(!current()||busy)return;
+        const {openGuidedClip}=await import("./shot.js");
+        if(!current())return;
+        modal.remove();await openGuidedClip(ctx,r.shot,r);
       }});
       if(r.tool==="cinematic_render"||r.tool==="blender_guides")return btn("Review H3 clip",{main:true,onclick:async()=>{
         if(!current()||busy)return;
