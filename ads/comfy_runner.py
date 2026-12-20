@@ -16,6 +16,7 @@ from .. import cs_image_server as IMS
 from .. import cs_server as S
 from . import authorize as AU
 from . import clipgraph as CG
+from . import ltx_graph as LG
 from . import ideogram as ID
 from . import recipes as RC
 from . import runs as RUNS
@@ -258,8 +259,8 @@ class ComfyRunner:
 
     def clip_profiles(self):
         q = core.DEFAULT_SETTINGS["quality_profiles"]
-        out = {"preview": dict(q["draft"], label="Preview: fast, for timing and movement; faces are rough"),
-               "final": dict(q["final"], label="Final: full quality")}
+        out = LG.profiles(folder_paths)
+        out.update(preview=dict(q["draft"], label="H3 · Preview"), final=dict(q["final"], label="H3 · Final"))
         if self.UPSCALER in folder_paths.get_filename_list("latent_upscale_models"):
             d = q["draft"]
             out["preview_x2"] = dict(d, label="Preview, enlarged 2x (a test): sampled as Preview, decoded at twice the size",
@@ -309,6 +310,8 @@ class ComfyRunner:
     def _clip_graph(self, name, job, first_frame, tail=None):
         model = core.DEFAULT_SETTINGS["models"][0]
         prefix = S._safe_prefix(f"ai_director_studio/{RUNS.out_slug(name)}/clips/{RUNS.out_slug(job['target']['id'])}_{job['quality']}_s{job['seed']}")
+        if job["quality"] in (LG.DEFAULT, LG.HD):
+            return LG.graph(job, S._to_token(os.path.abspath(first_frame)) if first_frame else None, prefix)
         if job.get("refs"):  # a clip from reference pictures (clipgraph.ref_graph): no first frame, no carried frames
             g = CG.ref_graph(model["comfy"], job["profile"], job["prompt"], job["frames"], job["seed"], [S._to_token(os.path.abspath(f)) for f in job["refs"]], prefix,
                              fps=model.get("fps", 24))
@@ -338,14 +341,15 @@ class ComfyRunner:
 
     async def check_clip(self, name, job, first_frame, tail=None):
         v = await S._validate(self._clip_graph(name, job, first_frame, tail))
-        return {"valid": bool(v["valid"]), "error": "" if v["valid"] else str(v.get("error") or v.get("node_errors"))[:600]}
+        valid = v["valid"] and not (job.get("segments") and v.get("node_errors"))
+        return {"valid": bool(valid), "error": "" if valid else str(v.get("error") or v.get("node_errors"))[:600]}
 
     async def start_clip(self, name, job, first_frame, tail=None):
         if ID.Remote().busy():  # the two ComfyUIs share one card: a clip waits for an Ideogram picture to end
             raise RuntimeError("The Ideogram ComfyUI is making a picture. Start the clip when it has finished: the two share the graphics card.")
         g = self._clip_graph(name, job, first_frame, tail)
         v = await S._validate(g)
-        if not v["valid"]:
+        if not v["valid"] or (job.get("segments") and v.get("node_errors")):
             raise RuntimeError("ComfyUI did not accept the graph: " + str(v)[:800])
         return await S._post_gpu(g, "ai-director-studio", "h3", f"AI Director Studio: clip {job['target']['id']} ({job['quality']})")
 
@@ -384,4 +388,6 @@ class ComfyRunner:
             for it in out.get("latents") or []:
                 latent = os.path.join(out_dir, it.get("subfolder", ""), it["filename"])
         # the video comes first: the frames after it are the tail, which collect_clip keeps beside the take
-        return ("done" if videos else "error"), (videos[:1] + sorted(tail) if videos else []), latent, None  # an ended run with no video will not bring one later
+        # LTX saves numbered parts from one timeline. History can return them out of order.
+        parts = sorted(videos) if any("_part01_" in os.path.basename(f) for f in videos) else videos[:1]
+        return ("done" if videos else "error"), (parts + sorted(tail) if videos else []), latent, None

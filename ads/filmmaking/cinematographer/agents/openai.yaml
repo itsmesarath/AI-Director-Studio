@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cinematographer"
+  short_description: "Frame each beat and choreograph the camera"
+  default_prompt: "Use $cinematographer to help with this request. Design coverage and camera moves for this sequence."

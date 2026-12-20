@@ -3,6 +3,7 @@ import json
 import re
 
 from . import project as P, benchmark, links, studio_agent, film_memory
+from . import film_direction, video_profiles
 
 SYSTEM = """You are the film director inside AI Director Studio. Reply in the filmmaker's language.
 Use film memory as planned story evidence. Respect scene boundaries, flashbacks and distinct ages.
@@ -80,6 +81,14 @@ def suggest(root, body, styles, infer, model, runner=None, production=None, choo
         raise ValueError("Write a request of up to 2,000 characters.")
     from . import agent_work, agent_recovery
     if "inspect" not in body and "issue" not in body:
+        command, profile = video_profiles.request(message, body.get("history"))
+        if command:
+            reply = video_profiles.answer(p, body, message, infer, model, command, profile)
+            _current(root, body)
+            return dict(model=model, created=p["created"], rev=p["rev"], action="answer",
+                        reply=reply, director=False, shot="", brief="", style="", style_name="",
+                        staging=None, records=[], video_profile=profile["name"] if profile else "",
+                        video_profiles=[] if profile else [v["name"] for v in video_profiles.catalog().values()])
         base=dict(model=model,created=p["created"],rev=p["rev"],action="agent")
         qc=re.fullmatch(r"(?:please )?(?:(?:check|review|run|audit) )?(?:(?:adaptive )?visual quality(?: control)?|quality check|quality|qc)(?: for| on| of)? (S\d+)(?: v(\d+))?(?: (top|bottom|left|right)(?: edge)?)?( match approved)?[.!?]*",message,re.I)
         if qc:
@@ -404,7 +413,11 @@ def suggest(root, body, styles, infer, model, runner=None, production=None, choo
             evidence=[]
     if evidence:
         guide+="\nUse records_for_question for exact attributes. Attribute each saved expression only to the listed actor and shot. Include requested colours and ages. Do not infer extra cues."
-    result = infer(NEW_FILM if new else guide, json.dumps(prompt, ensure_ascii=False), schema, expected_model=model, ranking=True)
+    if new:
+        guide = NEW_FILM + "\n" + film_direction.guidance("brief", message)
+    elif "locked_composition" not in prompt:
+        guide += "\n" + film_direction.guidance("advice", message)
+    result = infer(guide, json.dumps(prompt, ensure_ascii=False), schema, expected_model=model, ranking=True)
     _current(root, body)
     r = result[0] if isinstance(result, tuple) else result
     if not isinstance(r, dict) or r.get("action") not in actions:

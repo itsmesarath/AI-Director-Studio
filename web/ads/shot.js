@@ -73,7 +73,7 @@ const kv = (...pairs) => h("div", { cls: "ads-kv", style: { marginTop: "8px" } }
 function confirmBlock(m, word, label, start, note, beside) {
   // The Make button alone, for a picture and for a clip: one click, one run. The page sends the confirm word with the click,
   // and the server refuses a start without it, so nothing but this button starts a run.
-  const off = () => m.error || m.card.blocked || (needsDecision(m)?"Review the continuity conflict first.":"");
+  const off = () => m.error || m.card.blocked || (m.card.segments && !m.check?.valid ? "Checking the LTX workflow…" : "") || (needsDecision(m)?"Review the continuity conflict first.":"");
   const said = () => off() || note || "One click starts one run. Nothing is retried.";
   const go = btn(label, { main: true, disabled: !!off(), onclick: async () => { go.disabled = true; await start(word); } });
   go.style.flex = "1 0 auto";  // its words in full: Change the words beside it goes to the next line when both do not fit
@@ -153,10 +153,11 @@ export async function openGuidedClip(ctx,id){
   ctx.goTo({kind:"clip",id});
   await openClip(ctx,ctx.S.data.project.shots[id],null);
 }
-export async function openClip(ctx, sh, quality, why, plan = null, endVersion = null) {
+export async function openClip(ctx, sh, quality, why, plan = null, endVersion = null, count = 1) {
   const was = quality ? ui.makeClip : null;  // the quality was changed on an open panel: the wording and the seed typed there stay
   const { S, get } = ctx, m = (ui.makeClip = { rev: S.data.project.rev, card: null, check: null, error: "", note: was ? was.note : "", held: was ? was.held : null, retake: plan || was?.retake, seed: was ? was.seed : String(plan?.seed ?? ""), quality: quality || "", prompt: was ? was.prompt : null });
   const q = new URLSearchParams({ name: S.name, id: sh.id, quality: m.quality });
+  q.set("count",String(count));
   if(endVersion){m.endVersion=endVersion;q.set("end_version",String(endVersion));}
   if (!m.quality) q.delete("quality");
   try { m.card = await get("/ads/api/shot/clip_plan?" + seedQuery(q, m)); } catch (e) { m.error = e.message; }
@@ -165,7 +166,11 @@ export async function openClip(ctx, sh, quality, why, plan = null, endVersion = 
     m.quality = m.card.quality;
     q.set("quality", m.quality);
   }
-  if (!quality && !plan && m.card?.clip_from === "still" && !m.card.carry &&
+  if(m.card?.segments){
+    q.set("sequence_key",m.card.sequence_key);
+    m.ltxText = was?.card?.prompt?.text===m.card.prompt.text ? was.ltxText ?? m.card.prompt.text : m.card.prompt.text;
+  }
+  if (!m.card?.segments && !quality && !plan && m.card?.clip_from === "still" && !m.card.carry &&
       m.card.missing_models?.length && m.card.profiles?.pih3) {
     ctx.toast("Preview files are missing. Selected pi-H3 for this still.");
     return openClip(ctx, sh, "pih3", why);
@@ -323,7 +328,7 @@ function motionControl(ctx,sh,c,m){
   const guides=sh.motion_guides||[];
   if(!guides.length&&!legacy.length)return null;
   const g=guides.find(x=>x.n===sh.motion_id);
-  const items=[["","Off · Standard H3"],...guides.map(x=>[String(x.n),x.engine+" · Guide "+x.n]),
+  const items=[["","Off · No motion guide"],...guides.map(x=>[String(x.n),x.engine+" · Guide "+x.n]),
     ...legacy.filter(t=>!guides.some(x=>x.sha256===t.sha256)).map(t=>["take"+t.n,"Extract movement from 3D take "+t.n])];
   const change=async value=>{
     const p=ctx.S.data.project;
@@ -332,21 +337,37 @@ function motionControl(ctx,sh,c,m){
         op:"select",legacy:value.startsWith("take"),guide:value?Number(value.replace("take","")):null});
       if(ctx.S.name!==p.name)return;
       await ctx.reload();
-      if(ctx.S.name===p.name)await openClip(ctx,ctx.S.data.project.shots[sh.id],m.quality||null,null,null,m.endVersion);
+      if(ctx.S.name===p.name)await openClip(ctx,ctx.S.data.project.shots[sh.id],m.quality||null,null,null,m.endVersion,c?.segments?.length||1);
     }catch(e){ctx.toast(e.message,"bad");ctx.renderInspector(false);}
   };
   return h("div",{style:{marginTop:"12px"}},
-    field("Motion guide",select(null,items,String(g?.n||""),change,"H3 motion guide"),
-      g?"Only the following movement cues are added to H3. Timing is approximate.":"Optional · use movement from a 3D preview."),
+    field("Motion guide",select(null,items,String(g?.n||""),change,"Video motion guide"),
+      g?"The prompt includes these movement cues. Timing is approximate.":"Optional · use movement from a 3D preview."),
     g?h("p",{cls:"t-body"},c?.motion_guide?.cue||g.cue):null,
     g?h("details",{},h("summary",{},"View motion reference"),
       h("video",{controls:true,loop:true,preload:"none",src:ctx.media(g.file),style:{width:"100%",maxHeight:"240px"}})):null);
+}
+
+function ltxControls(ctx, sh, c, m){
+  const choices=c.available.map((id,i)=>[String(i+1),i ? (i+1)+" shots · "+sh.id+" – "+id : "Single shot · "+id]);
+  return h("div",{cls:"ads-ltx"},
+    field("Shots in one generation",select(null,choices,String(c.segments.length),
+      v=>openClip(ctx,sh,m.quality,null,null,null,Number(v)),"Shots in one generation"),
+      "One continuous soundtrack. Camera cuts follow the prompt approximately."),
+    c.segments.map((row,i)=>h("div",{cls:"ads-prow"},
+      h("strong",{cls:"t-mono"},row.id),
+      h("span",{cls:"t-body"},row.title),
+      h("span",{cls:"t-meta"},(i ? row.continuing?"Continue":"Cut" : "Opening")+" · "+row.frames/24+"s"))),
+    h("p",{cls:"t-meta"},"24 fps · "+c.prompt.displayed+" displayed frames · "+c.prompt.frames+" sampled"),
+    c.clip_from==="text"?h("p",{cls:"t-meta"},"Text to video. Approve an opening still for image to video."):null);
 }
 
 function clipPanel(ctx, sh) {
   const { S, media, post, toast } = ctx, m = ui.makeClip;
   if (!m) return null;
   const c = m.card, cp = c?.prompt, prof = c?.profile, w = cp ? cardWords(c.in_force, cp.text) : null;
+  const native=c?.segments, group=native?.length>1;
+  const words=()=>native?{count:native.length,sequence_key:c.sequence_key,ltx_prompt:m.ltxText}:w.send;
   const live = liveParts(m, "12px");
   return h("div", { cls: "ads-make" }, h("div", { style: { display: "flex", alignItems: "center", gap: "8px", margin: "12px 0" } }, h("p", { cls: "t-card", style: { flex: 1 } }, "Make the clip"),
       btn("", { quiet: true, icon: "x", title: "Close the clip panel", onclick: () => { ui.makeClip = null; ctx.renderInspector(false); } })),
@@ -355,9 +376,11 @@ function clipPanel(ctx, sh) {
     m.retake ? h("div", { cls:"rt-note" }, h("strong", {}, "Retake · Original " + m.retake.original.n),
       h("p", {},m.retake.issue), m.retake.brief ? h("p", { cls:"t-meta" },m.retake.brief) : null,
       h("p", { cls:"t-meta" }, "Check the current prompt and inputs. These notes are not added to the prompt.")) : null,
-    c ? field("Quality", select(null, Object.entries(c.profiles).map(([k, v]) => [k, v.label || k]), m.quality, (v) => openClip(ctx, sh, v), "Quality")) : null,
+    c ? field("Video model and quality", select(null, Object.entries(c.profiles).map(([k, v]) => [k, v.label || k]), m.quality,
+      v=>openClip(ctx,sh,v,null,null,null,v.startsWith("ltx25")&&native?native.length:1),"Video model and quality")) : null,
+    native?ltxControls(ctx,sh,c,m):null,
     motionControl(ctx,sh,c,m),
-    c?.clip_from==="still" && !c.carry && c.still && sh.still.versions.length>1 ? field("Ending frame",select(null,
+    !native && c?.clip_from==="still" && !c.carry && c.still && sh.still.versions.length>1 ? field("Ending frame",select(null,
       [["","Free motion"],...sh.still.versions.filter(v=>v.n!==c.still.n&&v.status!=="rejected"&&!renderOnly(v)).map(v=>[String(v.n),"Still version "+v.n])],
       String(m.endVersion||""),v=>openClip(ctx,sh,m.quality,null,null,v?Number(v):null),"Ending frame")):null,
     m.endVersion?h("img",{src:media(sh.still.versions.find(v=>v.n===m.endVersion)?.file,192),alt:"Ending guide",style:{maxHeight:"120px"}}):null,
@@ -368,10 +391,11 @@ function clipPanel(ctx, sh) {
         h("div", { style: { minWidth: 0 } }, h("p", { cls: "t-body" }, `First frame: the still, version ${c.still.n}`), h("p", { cls: "t-meta" }, "Approved"))) : null,
       refRows(c).map((r) => h("div", { cls: "ads-slot" }, h("span", { cls: "pic" }, r.file ? h("img", { src: media(r.file, 96), alt: "", loading: "lazy" }) : icon("image", 16)),
         h("div", { style: { minWidth: 0 } }, h("p", { cls: "t-body ellipsis" }, r.label), h("p", { cls: "t-meta" }, r.meta)))),
+      native && c.open_prev ? h("p",{cls:"t-meta"},"Opening on "+c.open_prev.shot+" · take "+c.open_prev.take+" · frame "+c.open_prev.frame) : null,
       c.carry ? h("div", { cls: "ads-slot" }, h("span", { cls: "pic" }, icon(c.carry.sound ? "rights" : "right", 16)),
         h("div", { style: { minWidth: 0 } }, h("p", { cls: "t-body" }, `Starts on the last ${c.carry.frames} frames of ${c.carry.from}, take ${c.carry.take}`), h("p", { cls: "t-meta" }, c.carry.sound ? "With their sound · kept clip" : "Picture only · kept clip"))) : null,
       kv(["Engine", engineWord(c)], ["Made at", `${prof.width} x ${prof.height}, ${prof.steps} steps`, true], prof.hd ? ["Saved at", `${prof.hd.width} × ${prof.hd.height} · Real-ESRGAN`, true] : prof.upscale ? ["Enlarged to", `${prof.upscale.width} x ${prof.upscale.height}`, true] : null,
-        prof.two_stage ? ["First steps at", `${prof.two_stage.width} x ${prof.two_stage.height}, ${prof.two_stage.first_steps} steps`, true] : null, ["Length", `${cp.seconds} s (${cp.frames} frames)`, true],
+        prof.two_stage ? ["First steps at", `${prof.two_stage.width} x ${prof.two_stage.height}, ${prof.two_stage.first_steps} steps`, true] : null, ["Length", `${cp.seconds} s (${cp.displayed ?? cp.frames} frames)`, true],
         ["Voices", Object.entries(cp.speakers).map(([n, id]) => `${n} (${id})`).join(", ") || "Nobody speaks"], ["Checked", live.seen], ["Time", fmtMin(c.minutes)], freeRow(c)),
       (cp.said_in || []).length ? h("p", { cls: "t-meta", style: { marginTop: "8px" } }, saidWord(cp.said_in)) : null,
       c.opens_line ? h("p", { cls: "t-body", style: { marginTop: "8px" } }, c.opens_line) : null,
@@ -382,19 +406,22 @@ function clipPanel(ctx, sh) {
       live.warn,
       seedField(m, seedsMade(sh.takes), "take"),
       ...(c.checks || []).map((x) => h("p", { cls: "t-meta", style: { marginTop: "8px", color: "var(--warn)" } }, x)),
-      w ? cardText(w, "The prompt for this clip") : null,
-      confirmBlock(m, c.confirm, "Make the clip", async () => {
+      native ? field("LTX-2.5 prompt",h("textarea",{cls:"ads-prompt-edit",rows:10,maxlength:12000,
+        "aria-label":"LTX-2.5 prompt",oninput:e=>{m.ltxText=e.target.value;}},m.ltxText),
+        "Edit this run only or paste an Ask Director draft. Changing the shot range rebuilds the prompt.") :
+        w ? cardText(w, "The prompt for this clip") : null,
+      confirmBlock(m, c.confirm, group ? "Generate "+native.length+" shots together" : "Make the clip", async () => {
         if(!reviewReady(ctx,m))return;
-        try { await post("/ads/api/shot/clip_run", { name: S.name, id: sh.id, quality: m.quality, end_version:m.endVersion, motion_id:c.motion_guide?.n??null, seed: seedToSend(m.seed), confirm: c.confirm, review_ack:m.reviewAck, prediction_ack:m.predictionAck, ...w.send }); ui.makeClip = null; ctx.renderInspector(false); toast(`Making the clip for ${sh.id}`); ctx.watchRuns(); }
+        try { await post("/ads/api/shot/clip_run", { name: S.name, id: sh.id, quality: m.quality, end_version:m.endVersion, motion_id:c.motion_guide?.n??null, seed: seedToSend(m.seed), confirm: c.confirm, review_ack:m.reviewAck, prediction_ack:m.predictionAck, ...words() }); ui.makeClip = null; ctx.renderInspector(false); toast(group?"Making one LTX sequence for "+native.map(s=>s.id).join(", "):`Making the clip for ${sh.id}`); ctx.watchRuns(); }
         catch (err) { if(err.message.includes("Open the clip panel to review"))toast(err.message,"info");else m.error=err.message; ctx.renderInspector(false); }
-      }, "Make starts one clip now. Add to queue saves this choice for a later start.", changeWords(ctx, sh, "clip")),
-      !c.blocked && !c.carry && c.clip_from !== "prev_refs" && ["preview", "final", "pih3_1080"].includes(m.quality) ?
+      }, group ? "Starts one GPU job. Each shot receives a draft take for review." : "Make starts one clip now. Add to queue saves this choice for a later start.", native?null:changeWords(ctx, sh, "clip")),
+      !group && !c.blocked && !c.carry && !c.open_prev && ["ltx25","ltx25_hd","preview", "final", "pih3_1080"].includes(m.quality) ?
         btn("Add to queue", { disabled: !!m.error, title: "Stage this clip in Director → Render plan",
           onclick: () => {
             if (m.error || !m.check?.valid) return toast(m.error || "Wait for the clip check to finish.", "bad");
             if(!reviewReady(ctx,m))return;
             if(needsDecision(m))return toast("Review the continuity conflict first.","info");
-            stageClip(ctx, sh, c, { id: sh.id, quality: m.quality, seed: seedToSend(m.seed), confirm: c.confirm, review_ack:m.reviewAck, prediction_ack:m.predictionAck, ...w.send }, w.text, m.rev);
+            stageClip(ctx, sh, c, { id: sh.id, quality: m.quality, seed: seedToSend(m.seed), confirm: c.confirm, review_ack:m.reviewAck, prediction_ack:m.predictionAck, ...words() }, native?m.ltxText:w.text, m.rev);
           } }) : null) : null);
 }
 
@@ -425,9 +452,14 @@ export function editShot(ctx, sh, opts = {}) {
   // Why this shot (plan section 25, step 7b): the owner's reason, saved with the shot and given to Direct; never in a prompt.
   // The scene's own notes are said beside it, and changed in Story or on the Board (Scene notes).
   const purpose = whyBox("purpose", sh.purpose);
+  const directions = Object.entries({landmark:"Spatial landmark",exit:"Visible exit state",check:"Visual check"})
+    .map(([key,label]) => ({key,label,input:h("input",{value:sh.direction?.[key] || "",maxlength:240,"aria-label":label})}));
   const scn = S.data.project.scenes.find((x) => x.id === sh.scene);
   const whyPart = h("div", { cls: "ads-cutrow", "data-part": "why" },
     field(WHY_LABEL.purpose, purpose.input, purpose.help),
+    h("details",{},h("summary",{},"Sequence direction"),
+      directions.map(({label,input})=>field(label,input)),
+      h("p",{cls:"t-meta"},"Direct uses these notes to plan the shot. Edit the action and timed moments below to change what the clip shows.")),
     scn && sceneLine(scn) ? h("p", { cls: "t-meta" }, `Scene ${scn.id}: ${sceneLine(scn)}`) : null,
     h("p", { cls: "t-meta dimmer" }, WHY_NEVER));
   const endOf = (i) => (i + 1 < cuts.length ? Number(cuts[i + 1].start) : Number(length.value) || Number(sh.length_s) || 5);
@@ -444,7 +476,7 @@ export function editShot(ctx, sh, opts = {}) {
   const box = h("div", { style: { display: "grid", gap: "12px" } });
   const draw = () => box.replaceChildren(...[
     cuts.length > 1 ? h("div", { cls: "ads-cutrow", "data-part": "cuts-note" },
-      h("p", { cls: "t-body", style: { color: "var(--warn)" } }, `This makes ${cuts.length} shots inside one clip: H3 cuts the camera at ${cuts.slice(1).map((c) => `${Number(c.start)} s`).join(", ")}.`),
+      h("p", { cls: "t-body", style: { color: "var(--warn)" } }, `This makes ${cuts.length} shots inside one clip: planned cuts at ${cuts.slice(1).map((c) => `${Number(c.start)} s`).join(", ")}.`),
       h("p", { cls: "t-meta" }, "If it is one continuous moment, make it one take: each later cut's words become a moment at its time, and its framing and camera go."),
       h("div", {}, btn("Make it one take", { onclick: () => { cuts = oneTake(cuts); alsoBefore((w) => oneTake(w)); draw(); paintTapes(); ask(); } }))) : null,
     ...cuts.map((c, i) => {
@@ -477,10 +509,10 @@ export function editShot(ctx, sh, opts = {}) {
         field("How it looks", lk, h("span", {}, i === 0 ? `${LOOK_HELP} ` : "", lookCount)), newTape(`cut${i + 1}.look`, was.look),
         ...moments,
         room != null && (c.moments || []).length < 8 ? h("div", {}, btn("Add a moment in this take", { icon: "plus", quiet: true, onclick: () => { c.moments = [...(c.moments || []), { at: room, action: "" }]; draw(); } }),
-          h("p", { cls: "t-meta" }, "A moment happens at its time inside this one continuous shot. H3 does not cut for it.")) : null);
+          h("p", { cls: "t-meta" }, "A moment happens at its time inside this one continuous shot. The camera stays in the same take.")) : null);
     }),
     cuts.length < 3 ? h("div", {}, btn("Add a camera cut", { icon: "plus", onclick: () => { cuts.push({ start: Math.max(0.5, Math.min(Number(length.value) - 1, Number(cuts[cuts.length - 1].start) + 3)), size: "MS", angle: "", camera: "static", subject: "", action: "", look: "", moments: [] }); alsoBefore((w) => [...w, { action: "", look: "", camera: "static", moments: [] }]); draw(); } }),
-      h("p", { cls: "t-meta" }, "A camera cut is a new shot inside the clip: H3 cuts to it at its time.")) : null].filter(Boolean));
+      h("p", { cls: "t-meta" }, "A camera cut is a new shot inside the clip: the actual cut time can vary.")) : null].filter(Boolean));
   draw();
   // placement: each person's side of the frame and look, each thing's state as the shot opens, whose earlier state ends here
   const contRows = continuityRows(sh, S.data.project.library);
@@ -514,8 +546,13 @@ export function editShot(ctx, sh, opts = {}) {
         field(`${r.name}, as the shot opens`, state, "Only when it differs from its Library picture. It holds in the later shots of the scene until one says otherwise."), pathField, ends);
     }),
     tick(cross, "Crosses the line on purpose", "The camera goes to the other side of the line between the people: left and right swap on screen.")) : null;
-  const fields = () => shotFields({ length: length.value, opens: opens.value, sound: sound.value, music: music.value, purpose: purpose.input.value, lines: parseLines(lines.value),
-    narration: narr.value.split("\n").map((r) => r.trim()).filter(Boolean), cuts, continuity: contRows.length ? continuityFields(contRows, cross.checked) : null });
+  const fields = () => {
+    const data = shotFields({ length: length.value, opens: opens.value, sound: sound.value, music: music.value, purpose: purpose.input.value, lines: parseLines(lines.value),
+      narration: narr.value.split("\n").map((r) => r.trim()).filter(Boolean), cuts, continuity: contRows.length ? continuityFields(contRows, cross.checked) : null });
+    const changed = directions.filter(({key,input}) => input.value !== (sh.direction?.[key] || ""));
+    if (changed.length) data.direction = Object.fromEntries(changed.map(({key,input}) => [key,input.value]));
+    return data;
+  };
   // What H3 will read: asked for a moment after you stop typing; the newest answer wins, and an answer that cannot be built yet keeps the last prompt.
   // Two tabs (F9, F17): The clip, and The still, each with the words in force and where they come from (the same line as the run card).
   const said = h("div", { cls: "ads-prompt ads-scroll", role: "group", tabindex: 0, "aria-label": "What H3 will read", style: { whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: "40vh" } }, "Reading the shot...");
@@ -577,7 +614,9 @@ export function editShot(ctx, sh, opts = {}) {
   const tabs = [["clip", "The clip"], ["still", "The still"]].map(([k, label]) => h("button", { cls: "ads-chip", type: "button", "data-tab": k, "aria-pressed": String(tab === k),
     onclick: () => { tab = k; tabs.forEach((x) => x.setAttribute("aria-pressed", String(x.getAttribute("data-tab") === tab))); if (last) paint(last); drawHand(); } }, label));
   const tabRow = h("div", { role: "group", "aria-label": "Which prompt to show", style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, tabs);
+  const ltxPreview = h("p", {cls:"t-body",style:{overflowWrap:"anywhere"}}, "Reading the shot…");
   const paint = (pv) => {
+    ltxPreview.textContent = pv.ltx_prompt || "Open the clip card for the LTX prompt.";
     last = pv;
     paintCraft(pv);
     paintKept(pv);
@@ -969,7 +1008,9 @@ export function editShot(ctx, sh, opts = {}) {
       h("div", { cls: "ads-pass" }, h("div", {}, passBtn.style), passWhy.style, tick(handbook, "Use the director's handbook", handbookHelp)),
       h("div", { cls: "ads-pass" }, h("div", {}, passBtn.direct), passWhy.direct),
       h("p", { cls: "t-meta" }, WORDS_GO), wordsSaid),
-    h("div", { cls: "ads-cutrow", "data-part": "h3-reads" }, h("p", { cls: "t-card" }, "What H3 will read"), tabRow, where, mark, said, checks),
+    h("details", {cls:"ads-cutrow",open:true}, h("summary",{cls:"t-card"},"LTX-2.5 · Single shot"),
+      ltxPreview, h("p",{cls:"t-meta"},"Choose consecutive shots and edit the combined prompt on the clip card.")),
+    h("div", { cls: "ads-cutrow", "data-part": "h3-reads" }, h("p", { cls: "t-card" }, "Legacy · What H3 will read"), tabRow, where, mark, said, checks),
     keptPart,
     handPart);
   const shut = () => { band.hidden = true; band.replaceChildren(); };
@@ -1095,7 +1136,7 @@ export function shotInspector(ctx, sh, info) {
     stillPanel(ctx, sh));
 
   const starts = (d.states.starts || {})[sh.id];
-  const canClip = clipOpens(st, sh, takes.length, starts);
+  const canClip = clipOpens(st, sh, takes.length, starts) || !sh.still?.approved;
   // What the clip is made from: a setting of the shot. Not offered while the shot carries on from the clip before (that wins).
   const carries = (sh.join || "cut") !== "cut" && !!before;
   const openPrev = !!(d.project.settings || {}).open_prev;
@@ -1118,7 +1159,7 @@ export function shotInspector(ctx, sh, info) {
       // who was cut out, and who was not and why, from the take's own record: never from a card or a job
       curTake.provenance?.rain ? h("ul", { cls: "ads-list", "data-part": "rain-cutout", style: { marginTop: "8px" } }, cutoutLines(curTake.provenance.rain.vision, curTake.n).map((r) => h("li", { style: r.warn ? { color: "var(--warn)" } : null }, icon(r.warn ? "alert" : "dot", 16), h("span", {}, r.text)))) : null,
       h("p", { cls: "t-meta", style: { marginTop: "8px" } }, [`Take ${curTake.n}`, curTake.n === sh.kept ? "kept" : curTake.status === "rejected" ? (reasonWord(curTake.reject_reason) ? `rejected for ${reasonWord(curTake.reject_reason)}` : "rejected") : "not kept yet",
-        curTake.provenance?.quality ? ({ pih3_1080: "pi-H3 · 1080p", final: "final quality", preview: "preview quality", preview_x2: "preview, enlarged 2x", two_stage: "final size, two stages", pih3: "pi-H3, 4 steps", pih3_fast: "pi-H3, 2 steps" }[curTake.provenance.quality] || curTake.provenance.quality) : null, curTake.provenance?.clip_seconds ? `${curTake.provenance.clip_seconds} s` : null,
+        curTake.provenance?.quality ? ({ ltx25: "LTX-2.5 · Preview", ltx25_hd: "LTX-2.5 · Final", pih3_1080: "pi-H3 · 1080p", final: "final quality", preview: "preview quality", preview_x2: "preview, enlarged 2x", two_stage: "final size, two stages", pih3: "pi-H3, 4 steps", pih3_fast: "pi-H3, 2 steps" }[curTake.provenance.quality] || curTake.provenance.quality) : null, curTake.provenance?.clip_seconds ? `${curTake.provenance.clip_seconds} s` : null,
         curTake.seed != null ? `seed ${curTake.seed}` : null, curTake.latent ? "latent saved" : null].filter(Boolean).join(" · ")),
       cl.reasons.length ? h("div", { style: { marginTop: "8px" } }, h("p", { cls: "t-meta" }, "Needs redoing because"), list(cl.reasons, "alert")) : null,
       // said, and no reason to make the clip again (links.clip_state: a sheet approved after a clip made from the same picture)

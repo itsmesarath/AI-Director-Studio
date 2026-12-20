@@ -1,5 +1,6 @@
 import {h,btn} from "./ui.js";
 import {scriptDraft} from "./story.js";
+import {sequenceView} from "./film_direction.js";
 
 const path="/ads/api/director/development";
 const box=(cls,...kids)=>h("div",{cls},kids);
@@ -138,7 +139,7 @@ export function visualDevelopment(ctx,idea="",notes="",saved=null){
         !d.available&&missing?note("Enable Ideogram 4.6 to render sample artwork."):null),
       h("details",{},h("summary",{},"Review screenplay & Library"),
         box("art-section",note(d.cast.map(i=>i.name).join(" · ")),...(d.notes_from_plan||[]).map(x=>note(String(x))),
-          shots.map(s=>box("dev-item",label(s.id+" · "+s.title+" · "+s.seconds+" s"),note(s.action))))),
+          sequenceView(shots))),
       box("dev-options",d.options.map(card)),
       h("details",{open:!!((idea&&idea!==d.idea)||(notes&&notes!==d.notes))},h("summary",{},"Refine the brief or change the sample shot"),editor));
   }

@@ -87,13 +87,18 @@ def missing_cut(take,shot,view,landings):
 
 
 def guide(job,fix):
-    """Insert a local direction only in the requested H3 section. Never rewrite a saved prompt."""
+    """Insert a local direction in the requested camera view without editing a saved prompt."""
     if job["prompt_source"]!="built" or job.get("carry"):
         raise ValueError("Check the locked direction or carried opening before repair.")
     view=fix["view"]
     pattern=rf"\[Shot {view}\] (?:At \d\d:\d\d\.\d+, )?" if view>1 else r"\[Shot 1\] "
     hits=list(re.finditer(pattern,job["prompt"]))
-    if len(hits)!=1:
+    if job.get("prompt_form")=="ltx_prose":
+        # Native LTX edits are prose. Keep repair text inside its requested view.
+        positions=[0]+[m.end() for m in re.finditer(r"\bCut to a .+? seconds\. ",job["prompt"])]
+        if not 1<=view<=len(positions):
+            raise ValueError("The LTX view changed. Check this shot before repair.")
+    elif len(hits)!=1:
         raise ValueError("The directed view changed. Check this shot before repair.")
     directions={
         "framing":"Hold the requested close framing and subject size throughout this view. No pullback.",
@@ -101,7 +106,7 @@ def guide(job,fix):
         "prop":"Preserve the prop outline, proportions, materials and attachment points through its directed motion.",
         "hand contact":"Keep the scripted grip and hand sizes. Each wrist leads to one natural hand with a thumb and four distinct fingers. Keep hidden fingers occluded.",
         "missing view":"Cut immediately to the requested hand insert. Show both wrists and the scripted grip clearly for this whole view."}
-    at=hits[0].end()
+    at=positions[view-1] if job.get("prompt_form")=="ltx_prose" else hits[0].end()
     note=fix["change"] if fix["reason"]=="director note" else directions[fix["reason"]]
     job["prompt"]=job["prompt"][:at]+note+" "+job["prompt"][at:]
     job.update(prompt_source="visual_repair",visual_repair=fix)

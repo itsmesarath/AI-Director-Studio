@@ -1,5 +1,5 @@
 import { h, btn } from "./ui.js";
-import { minutesWord } from "./budget_logic.js";
+import { minutesWord, qualityName } from "./budget_logic.js";
 import {produceFilm} from "./produce.js";
 
 const modes = {
@@ -80,7 +80,7 @@ export function productionView(ctx) {
       return h("div",{cls:"prod-step","data-state":r.state},
         h("span",{cls:"t-mono"},labels[r.kind]),
         h("div",{},h("strong",{},r.id+" · "+r.title),
-          r.quality ? h("div",{},meta(r.quality==="pih3_1080"?"pi-H3 · 1080p":r.quality)) : null,
+          r.quality ? h("div",{},meta(qualityName(r.quality))) : null,
           notes.map(t=>h("p",{cls:"dir-warn"},t)),
           (active || job?.rev===plan?.rev) && last?.advisories?.length ? h("details",{},h("summary",{cls:"t-meta"},"Lighting notes · "+last.advisories.length),last.advisories.map(meta)) : null),
         meta(({approved:"Complete",missing:"Waiting",needs_redoing:"Changed",draft:"Review"})[r.state]||r.state),

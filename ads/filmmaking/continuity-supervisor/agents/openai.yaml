@@ -1,0 +1,4 @@
+interface:
+  display_name: "Continuity Supervisor"
+  short_description: "Match action and state across shot boundaries"
+  default_prompt: "Use $continuity-supervisor to help with this request. Check the incoming and outgoing state of every cut."

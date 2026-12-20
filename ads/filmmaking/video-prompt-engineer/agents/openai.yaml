@@ -1,0 +1,4 @@
+interface:
+  display_name: "Video Prompt Engineer"
+  short_description: "Adapt film prompts to LTX, H3 or Wan video models"
+  default_prompt: "Use $video-prompt-engineer to choose the target model profile and turn my plan into a video prompt without rendering."

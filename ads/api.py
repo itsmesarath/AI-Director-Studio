@@ -374,8 +374,10 @@ def engines_overview(runner):
     clips = runner.clip_profiles() if hasattr(runner, "clip_profiles") else {}
     pi_missing = runner.pih3_missing() if hasattr(runner, "pih3_missing") else None
     out = {"pictures": [{k: e.get(k) for k in ("id", "label", "family", "steps", "max_refs", "usable", "why", "badge", "licence", "est_s", "vram_gb", "gpu_note")} for e in pics],
-           "clips": {k: {"label": v.get("label") or k, "width": v.get("width"), "height": v.get("height"), "steps": v.get("steps"), "engine": f"h3_{k}",
-                         "first_frame_only": bool(v.get("pih3")), "can_carry": not (v.get("pih3") or v.get("upscale") or v.get("two_stage"))} for k, v in clips.items()},
+           "default_clip": "ltx25" if "ltx25" in clips else "preview",
+           "clips": {k: {"label": v.get("label") or k, "width": v.get("width"), "height": v.get("height"), "steps": v.get("steps"), "engine": k if k.startswith("ltx25") else f"h3_{k}",
+                         "missing": v.get("missing",[]), "multi_shot": k.startswith("ltx25"),
+                         "first_frame_only": bool(v.get("pih3")), "can_carry": not (k.startswith("ltx25") or v.get("pih3") or v.get("upscale") or v.get("two_stage"))} for k, v in clips.items()},
            "pih3": {"ready": pi_missing == [], "missing": pi_missing, "qualities": [k for k, v in clips.items() if v.get("pih3")],
                     "note": "pi-H3 makes a clip in 2 or 4 steps from the shot's first frame only, in the Studio's own ComfyUI."},
            "ideogram": None}

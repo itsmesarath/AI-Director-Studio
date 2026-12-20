@@ -1,0 +1,142 @@
+{
+  "ltx-2.5": {
+    "name": "LTX-2.5",
+    "aliases": [
+      "LTX 2.5",
+      "LTX2.5",
+      "LTX 2 5",
+      "LTX 25",
+      "LTX25",
+      "LTX-2.5 22B"
+    ],
+    "skills": [
+      "cinematographer",
+      "film-editor",
+      "continuity-supervisor",
+      "sound-director"
+    ],
+    "plan": "Separate true edits from continuous camera moves. Prefer two to four connected views in a native sequence. Keep precise durations in the plan. Describe each audio bridge.",
+    "prompt": "Write one chronological paragraph in the present tense. No numbered beats, H3 fields, shot tags or timecodes. Establish shot size, viewpoint, subject, lighting, surface detail and sound. At every real cut, name the edit in prose, reframe the same subject with a stable identifier and say what the listener still hears or what changes. Keep an uninterrupted push or pan inside the same take, even across planning rows. Show weight, contact and recovery in order. Quote exact speech with speaker and language, adding physical pauses. From an image, begin in its pose and describe the changes. With two guide frames, motivate the path to the final composition. Keep an approved detailed prompt unchanged by optional enhancement.",
+    "check": "Count actual cuts and trace sound through each one. Native cuts are approximate. For exact edit points use separate clips and an edit timeline. The local model uses 8n+1 frames and dimensions divisible by 32. Check the workflow's limits separately.",
+    "example": "From inside a white coupe, the red chevrons of a mountain hairpin grow in the windshield. Warm sunlight flickers through the cedars and the engine hums behind glass. Cut to a high, wide side view of the same white coupe turning right past the chevrons. The engine is louder outside and the rear tires begin to slide. Without a cut the camera closes in from that height as the rear wheels regain grip and the squeal fades. A hard cut reveals the coupe from low behind. The engine climbs, then dwindles as the empty road holds in frame.",
+    "source": "https://docs.ltx.io/open-source-model/usage-guides/prompting-guide"
+  },
+  "ltx_i2v": {
+    "name": "LTX Video I2V",
+    "aliases": [
+      "LTX I2V",
+      "LTX Video",
+      "LTX image to video",
+      "legacy LTX"
+    ],
+    "skills": [
+      "motion-choreographer",
+      "cinematographer"
+    ],
+    "plan": "One continuous take from an approved opening image per clip. Specify how the framing and subject change together.",
+    "prompt": "Anchor the first pose in the supplied image. Write a short present-tense paragraph. Describe one main action, its visible secondary motion and a single camera move relative to it. End in a stable composition. Avoid native multi-shot syntax. Keep sound in separate edit notes unless the selected workflow supports it.",
+    "check": "Confirm which LTX version the custom workflow uses. Do not assume the legacy template supports audio, end frames or the LTX-2.5 duration predictor.",
+    "example": "The coupe in the opening image rolls forward. Its front wheels turn right and the body settles toward the outside of the bend. The camera tracks alongside until the cedar passes behind the rear window.",
+    "source": "https://github.com/Lightricks/LTX-Video"
+  },
+  "h3_local_fl2va": {
+    "name": "MiniMax H3 FL2VA",
+    "aliases": [
+      "H3",
+      "MiniMax H3",
+      "H3 FL2VA",
+      "FL2VA",
+      "H3 Preview",
+      "H3 Final"
+    ],
+    "skills": [
+      "film-editor",
+      "continuity-supervisor",
+      "sound-director"
+    ],
+    "plan": "Plan each opening, interior beat, cut and sound change on the clip clock. Preserve compatible motion joins. Separate exact dialogue from action.",
+    "prompt": "For Studio use the H3 compiler's integrated_multimodal_description, overall_soundscape and non_diegetic_music fields in order. Start with [Shot 1]. Each later [Shot N] has one cut timestamp and a new view. Preserve speaker IDs and exact language-tagged dialogue. Align only supplied pictures. A motion carry starts already moving, with no opening picture tag. Leave overlap timing and alignment lines to the compiler. State desired visible behavior positively.",
+    "check": "Check that every cut belongs to the correct shot and that no overlap or dialogue was duplicated. A kept, matching-size prior take is needed for motion carry.",
+    "example": "[Shot 1] The coupe passes the chevron as the engine rises. [Shot 2] At 00:03.000, the camera cuts to a high side view of the coupe entering the bend.",
+    "source": "https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md"
+  },
+  "h3_ref2va": {
+    "name": "MiniMax H3 Ref2VA",
+    "aliases": [
+      "H3 Ref2VA",
+      "Ref2VA",
+      "H3 references",
+      "H3 reference"
+    ],
+    "skills": [
+      "art-director",
+      "spatial-director",
+      "continuity-supervisor"
+    ],
+    "plan": "Assign roles to the available references. Separate appearance cues from layout and an explicitly pinned opening frame.",
+    "prompt": "Use the H3 description, soundscape and music fields. Keep supplied picture numbers stable and map each to its actual subject, place or opening. Explain which visual features stay fixed and what moves. Identify speakers consistently. If a previous frame is pinned, describe the velocity continuing out of it. Never fabricate reference slots.",
+    "check": "A single frame establishes placement. Verify the movement separately. Ask for the picture mapping if the request requires numbered references and none is provided.",
+    "example": "The coupe keeps the narrow white mirrors and dark wheels of its reference. The road follows the supplied bend. The rear is already moving outward as the camera draws closer.",
+    "source": "https://huggingface.co/MiniMaxAI/MiniMax-H3"
+  },
+  "pi_h3": {
+    "name": "pi-H3",
+    "aliases": [
+      "piH3",
+      "pi H3",
+      "π-H3",
+      "pi H3 1.5",
+      "pi-H3 Fast",
+      "pi-H3 Standard"
+    ],
+    "skills": [
+      "motion-choreographer",
+      "physics-director"
+    ],
+    "plan": "Use the shot's own still for each opening. Make one action and its finish readable at preview speed.",
+    "prompt": "Animate the pose already visible in the approved still. Give one primary movement, one restrained camera instruction and a clear landing. Keep contact and screen direction stable. Write the visible endpoint as a goal. In Studio leave H3 fields and exact speech to the compiler.",
+    "check": "Studio's pi-H3 profiles use the shot's own first frame. Avoid promises of an enforced final image, reference bank or carried frames.",
+    "example": "The coupe leans slightly outward as the tires bite. The high camera follows the turn. The body settles level as the car straightens.",
+    "source": "https://huggingface.co/Lakonik/pi-H3"
+  },
+  "wan22_flf2v": {
+    "name": "Wan 2.2 FLF2V",
+    "aliases": [
+      "Wan 2.2 FLF2V",
+      "Wan22 FLF2V",
+      "Wan 2.2 first last frame",
+      "Wan FLF2V",
+      "Wan first last"
+    ],
+    "skills": [
+      "spatial-director",
+      "motion-choreographer",
+      "physics-director"
+    ],
+    "plan": "Choose compatible first and last frames. Check scale, subject identity, screen direction and camera height before describing the bridge.",
+    "prompt": "Describe the physical route between the two supplied poses in one take. Specify direction and speed, a decisive intermediate event, the camera path, then deceleration or hold into the final pose. Keep visual identity fixed. Place soundtrack notes outside the video prompt.",
+    "check": "Require both endpoint images for this workflow. Flag impossible travel or a viewpoint jump that needs an edit. Treat any unsupplied endpoint as a proposed composition.",
+    "example": "The coupe glides from the left edge toward the cedar. Its rear swings outward, then settles behind the nose. A smooth right pan lands on the rear three-quarter composition of the final image.",
+    "source": "https://github.com/Wan-Video/Wan2.2"
+  },
+  "wan22_storymem": {
+    "name": "Wan 2.2 StoryMem",
+    "aliases": [
+      "StoryMem",
+      "Story Mem",
+      "Wan StoryMem",
+      "Wan 2.2 StoryMem",
+      "Wan22 StoryMem"
+    ],
+    "skills": [
+      "art-director",
+      "continuity-supervisor",
+      "film-editor"
+    ],
+    "plan": "Use a separate prompt per shot with selected memory images. Track the stable cues, prior exit and the new action. Studio labels this adapter test only.",
+    "prompt": "Write one concise visual continuation per shot. Reuse fixed identity, wardrobe and location cues from relevant memory frames. Advance the last visible action once and describe the new camera view. Keep the shared workflow preamble separate. Do not transfer a transient pose, smoke or expression after it has resolved. Put audio in separate edit notes.",
+    "check": "Use only relevant supplied memory. Flag stale or contradictory evidence. Keep Studio's test-only, non-commercial restriction on this adapter.",
+    "example": "The white coupe with dark wheels clears the cedar. From low on the same road, the camera watches it recede between the guardrails as the last tire haze disperses.",
+    "source": "https://github.com/Kevin-thu/StoryMem"
+  }
+}

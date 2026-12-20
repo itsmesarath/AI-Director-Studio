@@ -1,0 +1,4 @@
+interface:
+  display_name: "Motion Choreographer"
+  short_description: "Time poses and trajectories within a shot"
+  default_prompt: "Use $motion-choreographer to help with this request. Block this movement into key poses and timed actions."

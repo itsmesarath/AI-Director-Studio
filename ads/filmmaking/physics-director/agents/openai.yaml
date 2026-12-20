@@ -1,0 +1,4 @@
+interface:
+  display_name: "Physics Director"
+  short_description: "Check weight, contact, momentum and follow-through"
+  default_prompt: "Use $physics-director to help with this request. Assess motion continuity and physical plausibility in this shot."

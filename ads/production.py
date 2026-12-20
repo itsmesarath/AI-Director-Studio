@@ -328,7 +328,9 @@ class Production:
         elif kind == "still":
             run = await SR.start_still(root, name, runner, dict(id=sid, confirm=runner.confirm,require_inputs=True))
         else:
-            opts={"quality":"pih3_1080"} if job["mode"]=="reviewed" else {}
+            opts={}
+            if job["mode"]=="reviewed":
+                opts["quality"]="ltx25" if "ltx25" in runner.clip_profiles() else "pih3_1080"
             if row.get("end_version"):
                 opts["end_version"]=row["end_version"]
             extra=dict(repair=fix,before_repair=guard) if fix else {}

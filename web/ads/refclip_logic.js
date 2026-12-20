@@ -5,7 +5,7 @@
 // What a shot's clip is made from. The still is the default; a shot that carries on from the clip before starts on that
 // clip's last frames whatever this says (links.from_refs).
 export const CLIP_FROM = [["still", "From the still"], ["references", "From references"], ["still_refs", "From references, opening on the still"]];
-export const CLIP_FROM_HELP = "From references: no still. The place, each person and each thing go in as pictures, and the engine places everyone itself. The framing can differ from the plan. "
+export const CLIP_FROM_HELP = "LTX-2.5 starts from the approved still or uses text if none is approved. H3 only — From references: no still. The place, each person and each thing go in as pictures, and the engine places everyone itself. The framing can differ from the plan. "
   + "Opening on the still: the approved still is the first frame and everyone starts where it shows them; each look comes from its own picture. A thing that changed since the still opens as the still shows it; make the still again to have it right from the first frame.";
 // The fourth choice, from the second shot on (links.opens_on_prev): the last frame of the shot before's kept take that
 // plays in the Cut is the first frame. Its words name that shot.
@@ -33,6 +33,7 @@ export const startsFrom = (sh, starts) => (["still", "references", "still_refs",
 // The clip's engine, as the run card says it.
 export function engineWord(card) {
   if (!card) return "";
+  if (card.segments) return "LTX-2.5 · "+(card.segments.length>1?"Multi-shot":card.clip_from==="text"?"Text to video":"Image to video");
   if (card.profile?.hd) return "pi-H3 + Real-ESRGAN";
   if (card.carry) return "MiniMax H3, carried on";
   if (card.clip_from === "still_refs") return "MiniMax H3, from reference pictures, opening on the still";

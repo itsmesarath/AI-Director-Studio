@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender Previsualization"
+  short_description: "Rehearse blocking and camera motion in Blender"
+  default_prompt: "Use $blender-previz to help with this request. Design a low-cost Blender rehearsal for this scene."

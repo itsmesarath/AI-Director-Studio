@@ -63,7 +63,7 @@ export function retakesView(ctx, shots, frame) {
       ],"Mark resolved",()=>({...action(r,"resolve"),take:t.n,outcome:outcome.value}));
     };
     const reuse = h("input",{type:"checkbox",checked:r.seed != null,disabled:r.seed == null});
-    const quality = h("select",{"aria-label":"Retake quality"},[["","Studio default"],["preview","H3 Preview"],["final","H3 Final"]].map(([value,label])=>
+    const quality = h("select",{"aria-label":"Retake quality"},[["","Studio default"],["ltx25","LTX-2.5 Preview"],["ltx25_hd","LTX-2.5 Final"],["preview","H3 Preview"],["final","H3 Final"]].map(([value,label])=>
       h("option",{value,selected:value===""},label)));
     const preview = original ? frame(ctx,{...sh,kept:original.n}) : null;
     const pv = original?.provenance;

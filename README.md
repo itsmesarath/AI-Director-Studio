@@ -1,10 +1,12 @@
 # AI Director Studio
 
-**[Download AI Director Studio v1.61.2 for Windows x64 (.exe)](https://github.com/itsmesarath/AI-Director-Studio/releases/download/v1.61.2/AI-Director-Studio-Setup-x64.exe)** · [Installation steps](#install-on-windows) · [Changelog](#changelog) · [SHA-256 checksum](https://github.com/itsmesarath/AI-Director-Studio/releases/download/v1.61.2/AI-Director-Studio-Setup-x64.exe.sha256)
+**[Download AI Director Studio v1.62.0 for Windows x64 (.exe)](https://github.com/itsmesarath/AI-Director-Studio/releases/download/v1.62.0/AI-Director-Studio-Setup-x64.exe)** · [Installation steps](#install-on-windows) · [Changelog](#changelog) · [SHA-256 checksum](https://github.com/itsmesarath/AI-Director-Studio/releases/download/v1.62.0/AI-Director-Studio-Setup-x64.exe.sha256)
 
-Windows 10 or 11 (64-bit) · 12.5 MB web installer · Internet required · 23 GB free for setup, plus space for models
+Windows 10 or 11 (64-bit) · 12.6 MB web installer · Internet required · 23 GB free for setup, plus space for models
 
 AI Director Studio is a local-first filmmaking workspace for **ComfyUI**. Turn a screenplay into a shot list, build a library of characters and sets, and carry approved frames from one shot into the next. Compare takes, inspect the references that produced them, then assemble the cut.
+
+Studio defaults to **[LTX-2.5 Preview](docs/LTX-2.5.md)**. Select up to four consecutive shots for one native audio and video generation. Studio divides the result into draft takes at the planned times. Try the [20-second mountain drive](docs/Filmmaking.md#try-a-20-second-mountain-drive).
 
 You can also animate a scene directly in the browser with **AnimCode**. The starter scenes run without a GPU, model downloads, or an API key.
 
@@ -16,7 +18,7 @@ You can also animate a scene directly in the browser with **AnimCode**. The star
 
 ## Install on Windows
 
-**Updating from v1.61.1?** Let active jobs finish, close Studio and back up the entire **Data** folder. Run the new installer. When it shows **Manage your studio**, confirm the existing location, review the components and choose **Repair**. This replaces the runtime and keeps your projects and models.
+**Updating an existing installation?** Let active jobs finish, close Studio and back up the entire **Data** folder. Run the new installer. When it shows **Manage your studio**, confirm the existing location, review the components and choose **Repair**. This replaces the runtime and keeps your projects and models.
 
 **First installation**
 
@@ -25,7 +27,7 @@ You can also animate a scene directly in the browser with **AnimCode**. The star
 3. Choose **Open Studio** when installation finishes. The two local services can take a few minutes to start. You can reopen **AI Director Studio** from the Windows Start menu.
 4. Choose **New project** to try the editor. For AI generation, open **Model Center** and install the models you want. Start with one task, such as still images or narration.
 
-Setup needs .NET Framework 4.8 and downloads about **6.21 GB** with Ollama or **4.47 GB** without it. It may prompt for Microsoft WebView2 or Visual C++ runtimes. Allow additional space for models and projects. A full set of common local models can take about 73 GB more. For GPU rendering, use a compatible NVIDIA card with an up-to-date driver.
+Setup needs .NET Framework 4.8 and downloads about **6.21 GB** with Ollama or **4.47 GB** without it. It may prompt for Microsoft WebView2 or Visual C++ runtimes. Allow additional space for models and projects. The LTX-2.5 pack needs about **39.71 GB** on top of setup. Review the [Lightricks model terms](https://huggingface.co/Lightricks/LTX-2.5) and request access before downloading the pack in Model Center. For GPU rendering, use a compatible NVIDIA card with an up-to-date driver.
 
 > **The installer is unsigned.** Windows may display an unknown-publisher warning. Download from this project's [GitHub Releases](https://github.com/itsmesarath/AI-Director-Studio/releases/latest). To check the file, run the following command from your download folder in PowerShell and compare the result with the [published SHA-256](https://github.com/itsmesarath/AI-Director-Studio/releases/latest/download/AI-Director-Studio-Setup-x64.exe.sha256).
 
@@ -36,6 +38,16 @@ Get-FileHash .\AI-Director-Studio-Setup-x64.exe -Algorithm SHA256
 If a download is interrupted, retry in the same folder. The installed version uses local ports 18188 and 18189. **Studio maintenance** in the Start menu lets you stop the services or repair the installation. Back up the entire **Data** folder before moving or upgrading Studio.
 
 ## Changelog
+
+### [v1.62.0](https://github.com/itsmesarath/AI-Director-Studio/releases/tag/v1.62.0)
+
+- **LTX-2.5 is the default video model.** Start from text, an approved still or the last visible frame of a kept take. Choose Preview or Final with 2× spatial upscaling.
+- **Native multi-shot video.** Open the first shot, choose **Make the clip** and select up to four consecutive shots under **Shots in one generation**. Edit the combined prompt before starting the job.
+- **Draft takes and sound.** Studio splits the picture and soundtrack at the planned times and checks every part before importing the group. Review the joins because the model can place a camera cut early or late.
+- **Film direction.** Track landmarks, exit poses, camera moves and timed action across shots. Ask Director now offers seven model-specific prompt profiles.
+- **Model Center.** Install the LTX-2.5 model pack separately. Existing H3 workflows remain available with their own models.
+
+[Windows ZIP with installer, checksum and guide](https://github.com/itsmesarath/AI-Director-Studio/releases/download/v1.62.0/AI-Director-Studio-1.62.0-Windows-x64.zip) · [Compare changes since v1.61.2](https://github.com/itsmesarath/AI-Director-Studio/compare/v1.61.2...v1.62.0)
 
 ### [v1.61.2](https://github.com/itsmesarath/AI-Director-Studio/releases/tag/v1.61.2)
 
@@ -120,7 +132,8 @@ The source includes the original Continuity Studio nodes, the rebuilt AI Directo
 | --- | --- |
 | Local writing and direction | Run [Ollama](https://ollama.com/) on `127.0.0.1:11434` and select an installed model in Studio. Advanced features may need a vision-capable model. |
 | Ideogram stills and edits | Use a separate ComfyUI instance with Ideogram 4.6 support on port **8189**. See the [required filenames](engines_image/ideogram_46_dev.json). Set `CS_IDEOGRAM_URL` to override the service address and `ADS_IDEOGRAM_MODELS` for its model folder. |
-| H3 video | Use the main ComfyUI instance with the matching H3 model files. The pi-H3 workflow also uses ComfyUI-piFlow and compatible Spark H3 nodes. Check [the graph builder](ads/clipgraph.py) and [model manifest](ads/model_packs.json) for exact dependencies. |
+| LTX-2.5 video | Choose the LTX-2.5 pack in Model Center. Use a ComfyUI version with native LTX-2.5 nodes and install FFmpeg with ffprobe. See [the multi-shot guide](docs/LTX-2.5.md). |
+| Legacy H3 video | Use the main ComfyUI instance with the matching H3 model files. The pi-H3 workflow also uses ComfyUI-piFlow and compatible Spark H3 nodes. Check [the graph builder](ads/clipgraph.py) and [model manifest](ads/model_packs.json) for exact dependencies. |
 | Video and audio export | Install [FFmpeg](https://ffmpeg.org/) with `ffprobe` beside it. Add the directory to `PATH` or set `ADS_FFMPEG` to the full executable path. |
 | 3D and vision tools | Blender Stage needs Blender. Tidelands uses ModernGL and glcontext in the worker's Python environment. Depth, segmentation, character analysis and narration use separate packages. |
 | Cloud assistance | Optional provider integrations use your own accounts. Check the selected model, what material will be sent and any usage charges before approving a request. |
@@ -151,6 +164,7 @@ For the ready-to-run Windows installer, see [Releases](https://github.com/itsmes
 
 ## Guides
 
+- [Film planning, directing and continuity](docs/Filmmaking.md) · Includes a 20-second mountain drive to try in Story
 - [AnimCode and keyframes](docs/AnimCode.md) · [Blender Stage](docs/Blender-Stage.md) · [Cinematic rendering](docs/Cinematic-Render.md)
 - [Character Studio](docs/Character-Studio.md) · [Multi-view cast](docs/Multi-view-Cast.md) · [Character identity](docs/character-identity.md)
 - [Set Studio](docs/SET_STUDIO.md) · [Cross-shot memory](docs/cross-shot-memory.md) · [Visual development](docs/visual-development.md)

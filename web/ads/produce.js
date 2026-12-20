@@ -1,5 +1,5 @@
 import {h,btn} from "./ui.js";
-import {minutesWord} from "./budget_logic.js";
+import {minutesWord,qualityName} from "./budget_logic.js";
 import {detailSummary} from "./visual_intelligence.js";
 import {rankings} from "./take_selection.js";
 
@@ -90,7 +90,7 @@ function benchmarkPanel(b,expanded,change,inspect,media){
       small(g.retry+" fresh takes · "+g.repair+" targeted repairs · "+g.recovered+" passed on retry"))));
   for(const [quality,e] of Object.entries(b.engines||{})){
     const speed=e.frames?" · "+(e.seconds*24/e.frames).toFixed(1)+" s per second of footage":"";
-    details.append(box("af-step",strong(quality==="pih3_1080"?"pi-H3 · 1080p":quality),
+    details.append(box("af-step",strong(qualityName(quality)),
       small(e.takes+" renders"+speed)));
   }
   for(const s of b.shots){
@@ -224,7 +224,7 @@ export function produceFilm(ctx,{director=false}={}){
         group.filter(r=>r.state==="approved").length+" / "+group.length)));
       for(const r of group){
         const rec=last.get(kind+r.id);
-        const info=[r.title,r.quality==="pih3_1080"?"pi-H3 · 1080p":r.quality,
+        const info=[r.title,qualityName(r.quality),
           r.candidate?"Draft "+r.candidate:r.pool?.length?r.pool.length+" current drafts":"",rec?.retry?"Retried after v"+rec.retry.n:""].filter(Boolean);
         details.append(box("af-step",strong(r.id),box("af-copy",small(info.join(" · ")),
           rec?.strategy?small(rec.strategy.reason):null,

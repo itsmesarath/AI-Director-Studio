@@ -23,6 +23,7 @@ import re
 
 from . import compile as CP
 from . import craft as CR
+from . import film_direction as FD
 from . import detail as DT
 from . import cut as CUT
 from . import links as LK
@@ -607,6 +608,9 @@ def request(p, kind, target_id, prompt, style, variant, mode, want, guidance, ha
                             *(["DETAIL THE APP WRITES INTO CUT 1 ITSELF, word for word (do not repeat it, and keep to it):\n" + "\n".join(pr["detail"])] if pr["detail"] else []),
                             f"PRESENT SOUND: {pr['fields'].get('overall_soundscape', '')}\nPRESENT MUSIC: {pr['fields'].get('non_diegetic_music', '')}",
                             f"WHAT THE DIRECTOR WANTS: {want or ('the same shot, in this style' if step == 'style' else 'the same shot, directed with care')}", LAST_WORD_RICH if rich else LAST_WORD])
+        if step == "direct":
+            system += "\n" + FD.guidance("direct", p["shots"][target_id].get("action") or "")
+            user = "\n\n".join(filter(None, (FD.direct_context(p, target_id), user)))
         return system, user, _schema(mode, len(pr["shots"]), pr["own"]), pr
     pr = parse_image(prompt, keep=keep)
     found = [k for k in looks if k in pr["free"] + pr["front"]]  # a look the app wrote in an earlier pass sits among the kept sentences
@@ -627,6 +631,8 @@ def request(p, kind, target_id, prompt, style, variant, mode, want, guidance, ha
                         ("Now answer with the JSON. The description is three to seven sentences, at most 170 words, and holds only what is seen: the framing and lens, the light, the air, "
                          "where each person is and what they do. Do not quote or explain the rules.") if rich else
                         "Now answer with the JSON. The description is one to five sentences, at most 110 words, and holds only what is seen. Do not quote or explain the rules."])
+    if step == "direct":
+        system += "\n" + FD.guidance("image")
     return system, user, _schema("image", 1), pr
 
 
@@ -878,6 +884,9 @@ def request_plain(p, shot_id, slots, style, variant, want, guidance, handbook=""
                          *([f"THE LOOK, already set (the app writes it; keep to it): {look}"] if look else []),
                          f"WHAT THE DIRECTOR WANTS: {want or ('the same shot, in this style' if step == 'style' else 'the same shot, directed with care')}",
                          LAST_WORD_RICH if rich else LAST_WORD_PLAIN])
+    if step == "direct":
+        system += "\n" + FD.guidance("direct", p["shots"][shot_id].get("action") or "")
+        user = "\n\n".join(filter(None, (FD.direct_context(p, shot_id), user)))
     props = {k: {"type": "string", "maxLength": max(DESC_MAX, len(slots[k]) + 200)} for k, _, _ in _PLAIN_PARTS if k in slots}
     props["shots"] = {"type": "array", "minItems": n, "maxItems": n, "items": {"type": "object", "properties": {
         "n": {"type": "integer"}, "description": {"type": "string", "maxLength": max([DESC_MAX] + [len(c) + 200 for c in slots["cuts"]])}}, "required": ["n", "description"]}}

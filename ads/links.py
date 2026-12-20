@@ -346,12 +346,12 @@ def opens_on_prev(p, shot_id):
     return clip_from(p, shot_id) == "prev_refs" and not carries(p, shot_id)
 
 
-def prev_frame(p, shot_id):
+def prev_frame(p, shot_id, *, continuation=False):
     """The frame a shot set to open on the shot before opens on -> {shot, take, sha256 (the take's), frame, file, width,
     height}, or None when the shot does not open on the shot before. With no kept take before it: {shot, take: None}.
     `frame` is the last frame of that take that plays in the Cut (cut.span's out_f less one: after any trim, with the
     carried head already skipped); `file` is where the frame is written in this project (shotruns.prev_frame_file)."""
-    if not opens_on_prev(p, shot_id):
+    if not opens_on_prev(p, shot_id) and not (continuation and carries(p, shot_id)):
         return None
     prev = previous_shot(p, shot_id)
     kept = _kept(p, prev)
@@ -563,7 +563,7 @@ def clip_state(p, shot_id):
         reasons.append("this clip was made from the still, and the shot is set to start from reference pictures")
     elif was_refs and not carried:
         reasons.append("this clip was made from reference pictures, and the shot is set to start from its still")
-    elif not carried and was.get("still") != now["still"] and (was.get("join") or "cut") == "cut":
+    elif not carried and was.get("still") != now["still"] and (was.get("join") or "cut") == "cut" and was.get("ltx", {}).get("opening", True):
         reasons.append("the still this clip was made from is no longer approved" if now["still"] is None and was.get("still")
                        else "the still changed since this clip was made")
     if cut and was_mode == now_mode and was_mode in ("still_refs", "prev_refs") and was.get("frame") != now.get("frame"):
@@ -572,7 +572,7 @@ def clip_state(p, shot_id):
         reasons += _prev_reasons(was.get("open_prev") or {}, now.get("open_prev") or {})
     if was.get("join") != now["join"]:
         reasons.append(f"the join changed from {JOIN_WORDS.get(was.get('join'), was.get('join'))} to {JOIN_WORDS[now['join']]}")
-    elif carried and not t.get("carry"):
+    elif carried and not t.get("carry") and not was.get("ltx"):
         reasons.append(f"this clip starts from a still, and the shot is set to carry on from {prev}")
     elif was.get("prev") != now["prev"]:
         came_from = (t.get("carry") or {}).get("from")

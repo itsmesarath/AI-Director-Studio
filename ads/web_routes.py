@@ -726,8 +726,8 @@ def attach(routes, cfg):
     # Draw the layout (Qwen Image 2.1 + Fun ControlNet): its card (a dry run), a check that only validates, and the run (GENERATE)
     get("shot/layout_plan", lambda q: _background(lambda: SR.layout_dry_run(root, q.get("name", ""), runner, q.get("id", ""), seed=q.get("seed") or None)))
     get("shot/layout_check", lambda q: SR.check_layout(root, q.get("name", ""), runner, {"id": q.get("id", ""), "seed": q.get("seed") or 1}, prepare=_background))
-    get("shot/clip_plan", lambda q: _background(lambda: SR.clip_dry_run(root, q.get("name", ""), runner, q.get("id", ""), quality=q.get("quality"), seed=q.get("seed") or None)))
-    get("shot/clip_check", lambda q: SR.check_clip(root, q.get("name", ""), runner, {"id": q.get("id", ""), "quality": q.get("quality"), "seed": q.get("seed") or 1, "end_version":q.get("end_version"),"blender_take":q.get("blender_take")}, prepare=_background))
+    get("shot/clip_plan", lambda q: _background(lambda: SR.clip_dry_run(root, q.get("name", ""), runner, q.get("id", ""), quality=q.get("quality"), seed=q.get("seed") or None, count=q.get("count","1"))))
+    get("shot/clip_check", lambda q: SR.check_clip(root, q.get("name", ""), runner, {"id": q.get("id", ""), "quality": q.get("quality"), "seed": q.get("seed") or 1, "end_version":q.get("end_version"),"blender_take":q.get("blender_take"),"count":q.get("count","1"),"sequence_key":q.get("sequence_key")}, prepare=_background))
     # A take's measured notes (ads/takecheck.py), asked for when a take is looked at. ffmpeg reads the clip once, off the
     # event loop; the numbers are kept in the project's cache. No engine, nothing queued, nothing written to the project.
     get("cut/inspect", lambda q: _background(FC.inspect, root, q.get("name", ""), q.get("id", ""), q.get("rev")))

@@ -1,13 +1,16 @@
-AI Director Studio   /   Windows 1.61.2
+AI Director Studio   /   Windows 1.62.0
 
 Open AI Director Studio from Start. On first launch the two local services may need a few minutes. Choose Model Center on the first film screen or under Settings. Choose only the packages you need and review their terms before approving each download.
 
-For local direction choose Qwen 3.5 9B. For stills, request access on the Ideogram 4.6 Dev model page and use your own Hugging Face read token. For fast video choose pi-H3 and the Real-ESRGAN upscaler. H3 Preview and Final are optional. Visual continuity uses four optional packages. Install models before starting a production run. Rendering needs a suitable NVIDIA GPU, an up-to-date driver and substantial free space. CPU mode supports setup and editing. Optional external providers require your own accounts.
+For local direction choose Qwen 3.5 9B. For stills, request access on the Ideogram 4.6 Dev model page and use your own Hugging Face read token. For video, Studio defaults to LTX-2.5 Preview. Review the terms at https://huggingface.co/Lightricks/LTX-2.5 and request access. Use a Hugging Face read token in Model Center to install the LTX-2.5 pack. Legacy H3 workflows are optional. Visual continuity uses four optional packages. Install models before starting a production run. Rendering needs a suitable NVIDIA GPU, an up-to-date driver and substantial free space. CPU mode supports setup and editing. Optional external providers require your own accounts.
 
 For local English dialogue and narration choose Kokoro in Model Center. Music, ambience and effects can work without voices.
 
+Multi-shot video
+In a 24 fps project, open the first shot and choose Make the clip. Under Shots in one generation, select up to four consecutive shots. Review the combined prompt before confirming. Studio divides the result into draft takes at the planned times. Check each take because the model can place camera cuts earlier or later.
+
 Troubleshooting
-If setup loses the connection, retry in the same folder to reuse verified downloads. Plan for 23 GB free during the initial installation. The local Director, stills, pi-H3, upscaler, continuity tools and voices together need about 73 GB more. Allow extra room for projects and exports. Local model storage can be split between the Studio drive and your Ollama drive. Model Center lists the remaining files for each package.
+If setup loses the connection, retry in the same folder to reuse verified downloads. Plan for 23 GB free during the initial installation. The LTX-2.5 pack needs about 39.71 GB more. Other model packs require additional space. Allow extra room for projects and exports. Local model storage can be split between the Studio drive and your Ollama drive. Model Center lists the remaining files for each package.
 
 If startup fails, check Data\logs\video.log and Data\logs\image.log and ensure that the NVIDIA driver supports the included CUDA 13 runtime. For missing AI features, inspect Model Center first. A model downloaded on one computer is not automatically transferred to another computer.
 
@@ -16,7 +19,7 @@ Setup keeps Studio data in Data beside Runtime. Projects are under Data\video\us
 Repair restores the program files. Windows Settings > Apps > Installed apps can remove the application. Projects, model downloads, user preferences and shared Microsoft runtimes are retained.
 
 Sources and notices
-https://github.com/itsmesarath/AI-Director-Studio/tree/v1.61.2
+https://github.com/itsmesarath/AI-Director-Studio/tree/v1.62.0
 See Licenses\packages.lock for runtime sources, versions and hashes. The setup downloads third-party runtimes from the listed publishers. CPython and WebView2 notices are under Licenses. ComfyUI, piFlow, Spark-H3 and Studio notices are included in their respective folders.
 https://github.com/Comfy-Org/ComfyUI
 https://github.com/Lakonik/ComfyUI-piFlow

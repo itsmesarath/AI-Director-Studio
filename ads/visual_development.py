@@ -147,11 +147,14 @@ def propose(p,b,infer,prior=None):
     if not art.approved(trial) and not card["has_draft"]:
         seed=art.suggest(trial,dict(created=trial["created"],rev=trial["rev"],key=card["key"],notes=notes),infer)
     options=_options(trial,b,seed,hero,infer)
+    fields=("title","scene","action","purpose","opens","sound","music","cuts","direction","join","clip_from")
+    previews=[]
+    for k in order:
+        sh=trial["shots"][k]
+        previews.append(dict(id=k,seconds=sh["length_s"],**{field:sh[field] for field in fields if field in sh}))
     d.update(options=options,hero=hero,title=trial["title"],look=card["look"],aspect=trial["aspect"],
              cast=[dict(name=i["name"],kind=i["kind"]) for i in trial["library"].values() if not i.get("base")],
-             shots=[dict(id=k,title=trial["shots"][k]["title"],scene=trial["shots"][k]["scene"],
-                         seconds=trial["shots"][k]["length_s"],action=trial["shots"][k].get("action",""))
-                    for k in order],scene=str(trial["shots"][sid]["scene"]))
+             shots=previews,scene=str(trial["shots"][sid]["scene"]))
     d["key"]=SQ.digest(d)
     return d
 

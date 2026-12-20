@@ -7,6 +7,7 @@ import threading
 import uuid
 
 from . import project as PR
+from . import film_direction
 
 GROUP = 3
 SYSTEM = """You are the creative director reviewing a written film plan before generation.
@@ -20,7 +21,7 @@ Explain when the existing choice works. Do not invent a fault or claim you inspe
 Provide a single actionable 'brief' for a prompt writer (up to 400 characters) and an 'opening'
 of up to 300 characters describing only the visible first instant, without camera instructions.
 Keep each other field under 400 characters. Use the language of the shot plan.
-Return exactly one JSON object. Include every target id exactly once, no context shots."""
+Return exactly one JSON object. Include every target id exactly once, no context shots.""" + "\n" + film_direction.guidance("advice")
 
 
 def _object(props):
@@ -70,7 +71,7 @@ def request(p, body):
     def describe(sid):
         sh = p["shots"][sid]
         out = {k: sh[k] for k in ("scene","length_s","opens","action","sound","music","narration",
-               "join","sides","looks","facing") if sh.get(k)}
+               "join","clip_from","direction","sides","looks","facing") if sh.get(k)}
         out["id"] = sid
         out["cast_and_places"] = {u["item"]: p["library"].get(u["item"], {}).get("name", u["item"]) for u in sh["uses"]}
         out["dialogue"] = [{k: l.get(k) for k in ("speaker","text")} for l in sh.get("lines") or []]

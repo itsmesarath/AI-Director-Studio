@@ -1,10 +1,9 @@
 import { h, btn } from "./ui.js";
-import { minutesWord } from "./budget_logic.js";
+import { minutesWord, qualityName } from "./budget_logic.js";
 
 // The unstarted list belongs to this tab. The running list belongs to the server.
 const staged = new Map();
 const keyFor = p => JSON.stringify([p.name, p.created]);
-const qualityName = q => q === "pih3_1080" ? "pi-H3 · 1080p" : q;
 const meta = t => h("p", { cls: "t-meta" }, t);
 const row = (...kids) => h("div", { cls: "dir-row" }, kids);
 
@@ -36,7 +35,7 @@ export function clipQueue(ctx) {
     const children = [
       row(h("h2", { cls: "t-section" }, "Clip queue"), meta(active ? "Running on the server" : list.length + " staged" + (total && list.length ? " · " + total : "")),
         active ? action(queue.stopping ? "Stopping…" : "Stop after current clip", () => send("stop"), queue.stopping) : null),
-      meta("On the Board, open Make the clip and choose Add to queue for each independent pi-H3 1080p, Preview or Final shot. Start here after reviewing the list. Staged choices last until reload."),
+      meta("On the Board, choose Add to queue for independent clips. For one connected LTX sequence, use Shots in one generation on the clip card. Staged choices last until reload."),
       meta("Once started, you can close the browser. Keep ComfyUI running and the computer awake. A failure stops the queue. No retries or automatic approvals.")
     ];
     if (error) children.push(row(h("p", { cls: "dir-warn" }, error), action("Read status", poll)));

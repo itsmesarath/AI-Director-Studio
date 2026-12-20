@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spatial Director"
+  short_description: "Map sets, screen direction and camera positions"
+  default_prompt: "Use $spatial-director to help with this request. Map the layout, action axis and camera positions for this scene."

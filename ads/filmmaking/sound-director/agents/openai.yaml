@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sound Director"
+  short_description: "Plan synchronized effects, dialogue and sound bridges"
+  default_prompt: "Use $sound-director to help with this request. Create a timed sound plan linked to camera perspective."

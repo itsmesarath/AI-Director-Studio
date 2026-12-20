@@ -552,6 +552,8 @@ def _bring_in(root, name, run, kind, files, latent, secs):
     from . import shotruns as SR  # here, not at the top: shotruns builds on this module
     from . import placeviews as PVW
     tid = run["target"]["id"]
+    from . import ltx
+    sequence = kind == "clip" and run.get("segments")
     shot = kind in ("still", "clip", "layout")  # a layout belongs to its shot, as a still does: never a Library item
     views = kind == "views"  # Views of this place: one clip, cut into several draft views of the place (placeviews.py)
 
@@ -575,7 +577,9 @@ def _bring_in(root, name, run, kind, files, latent, secs):
             return done(was)
     tmp, cut = None, None
     try:
-        if shot:
+        if sequence:
+            outputs = ltx.inspect_outputs(run, files, SR.clip_facts)
+        elif shot:
             facts = SR.clip_facts(files[0]) if kind == "clip" else None  # ffmpeg reads the clip before the lock is taken, so the hold is the copy alone
         elif views:
             cut = PVW.cut_frames(root, name, run, files[0])  # ffmpeg cuts the views out before the lock is taken
@@ -589,6 +593,8 @@ def _bring_in(root, name, run, kind, files, latent, secs):
                     v = SR.collect_still(root, p, run, files[0])
                 elif kind == "layout":
                     v = SR.collect_layout(root, p, run, files)
+                elif sequence:
+                    v = ltx.collect(root, p, run, outputs)
                 elif kind == "clip":
                     v = SR.collect_clip(root, p, run, files[0], latent, facts=facts, tail_files=[f for f in files[1:] if str(f).lower().endswith(".png")])
                 elif views:
@@ -717,6 +723,8 @@ def making(root, name):
         t = r.get("target") or {}
         if r.get("status") in ("queued", "running") and t.get("id"):
             out.setdefault(t.get("kind", "library"), set()).add(t["id"])
+            if t.get("kind") == "clip":
+                out["clip"].update(part["id"] for part in r.get("segments", []))
     return out
 
 

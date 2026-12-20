@@ -46,3 +46,5 @@ export function rowTime(b, e) {
   const q = e.kind === "clip" ? ((b.clips && b.clips.qualities) || []).find((x) => x.id === b.clips.shown) : null;
   return { text: minutesWord(m), title: q ? `One take at ${q.label}, going by the clips that have finished on this computer` : "Going by the pictures of this size that have finished on this computer" };
 }
+
+export const qualityName = q => ({ltx25:"LTX-2.5 · Preview",ltx25_hd:"LTX-2.5 · Final",pih3_1080:"pi-H3 · 1080p"}[q]||q);

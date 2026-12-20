@@ -27,6 +27,7 @@ import re
 from . import compile as CP
 from . import visual_refs as VR
 from . import craft as CR
+from . import film_direction as FD
 from . import cut as CUT
 from . import lint as LN
 from . import pace as PC
@@ -43,7 +44,8 @@ LOOK_MAX = PR.CUT_LOOK_CHARS  # 400
 LOOK_SENTENCES = 3
 STEPS = ("style", "direct")
 STEP_WORD = {"style": "refine in the film's look", "direct": "direct the shot"}  # the spend log's words for a press
-SYSTEM = ("You write the words of one shot of a film. The shot is made into a clip by MiniMax H3, an AI video model. "
+SYSTEM = ("You write the fields for one shot. Studio defaults to LTX-2.5. Describe visible action and sound "
+          "in present tense, preserve continuous camera moves and leave model syntax to Studio. "
           "You are given the shot's plan and the present words of the parts you may change.")
 JOB = {"style": "Rewrite the parts asked for so the shot reads clearly, concretely and fully in the film's look, with small true motions, so the clip has no gaps for the engine to guess.",
        "direct": ("Direct the shot as a film director would. Keep what happens, and say what is still left to chance in each cut: its subject and pose, how it looks "
@@ -381,6 +383,7 @@ def request(p, shot_id, base, want, guidance, step="style", handbook=None, lib=N
                        + (["\n".join([WHY_HEAD] + why)] if why else [])
                        + ["PRESENT WORDS, part by part:\n" + "\n".join(words), f"WHAT THE DIRECTOR WANTS: {want or plain}", LAST_WORD_FIELDS])
     if step == "direct":
+        system += "\n" + FD.guidance("direct", p["shots"][shot_id].get("action") or "")
         links = VR.brief(p, shot_id)
         from . import film_memory
         memory=film_memory.direction(p,shot_id)
@@ -499,7 +502,7 @@ def _without_the_look(text, owner, looks, i, where, notes):
     said = " ".join(looks).lower()
     odd = sorted({m.group(1).lower() for s in kept if s not in mine for m in _NOT_THE_LOOK.finditer(s) if m.group(1).lower() not in said})
     if odd:
-        notes.append(f"Cut {i + 1}: {where} says {', '.join(odd)}, which the film's look does not say; H3 is told the film's look in every prompt, so read it before you save.")
+        notes.append(f"Cut {i + 1}: {where} says {', '.join(odd)}, which the film's look does not say. Check the look before saving.")
     return left
 
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Film Editor"
+  short_description: "Shape pacing and account for every displayed frame"
+  default_prompt: "Use $film-editor to help with this request. Build an edit timeline with exact durations and motivated cuts."

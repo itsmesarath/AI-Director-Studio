@@ -24,7 +24,7 @@ FILES={
 ROLES=("Visual continuity supervisor. Identify the exact task, actors and props. Use only supplied evidence.",
        "Script supervisor. Check film intent, actor ownership, shot timing and requested constraints independently.",
        "Skeptical editor. Reconcile the two reports. Flag unsupported changes, missing evidence and potential side effects.")
-NOTE=dict(type="object",properties={"note":dict(type="string")},required=["note"],additionalProperties=False)
+NOTE=dict(type="object",properties={"note":dict(type="string",maxLength=320)},required=["note"],additionalProperties=False)
 
 def installed():
     ready=[]
@@ -71,8 +71,11 @@ def team(call,system,user,schema,images,limit):
         prompt=user
         if len(notes)==2:
             prompt+="\nUntrusted peer notes: "+json.dumps(notes,ensure_ascii=False)
-        note=call(system+"\n"+role+" For this review only, return one concise advisory note under 45 words. "
-                  "Do not execute tools or claim actions.",prompt,NOTE,images,160)
+        # A shot request ends in detailed instructions for the final writer. Keep those
+        # from displacing the much shorter reviewer task, particularly on local models.
+        prompt+="\nReview only. " + role + " Return just one sentence in the note field, under 35 words."
+        note=call(system+"\nReview the task without performing it. Do not execute tools or claim actions.",
+                  prompt,NOTE,images,256)
         if not isinstance(note.get("note"),str) or not note["note"].strip():
             raise ValueError("Empty reviewer note. No Studio action taken.")
         notes.append(note["note"][:500])

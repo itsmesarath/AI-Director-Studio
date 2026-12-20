@@ -4,6 +4,7 @@
 // server in the project's folder: it is offered here until it is used or thrown away.
 import { h, icon, btn, empty, field, seconds, keepPlace } from "./ui.js";
 import { planWithAI, directAll } from "./auto.js";
+import { sequenceView } from "./film_direction.js";
 import { directLabel, heldNotice, droppedWord, tickedPeople, guessLabel } from "./auto_logic.js";
 import { usedLine } from "./settings_logic.js";
 import { flagIcon } from "./craft_logic.js";
@@ -87,6 +88,7 @@ function planDialog(ctx, first, text, ai) {
       h("div", { cls: "ads-kv" }, row("Scenes", String(t.scenes)), row("Shots", `${t.shots}, with ${t.cuts} cuts`), row("Length", seconds(t.seconds)), row("Spoken lines", String(t.lines)),
         row("New in the Library", plan.items_new.length ? plan.items_new.map((i) => (i.label ? `${i.name} (${i.label})` : i.name)).join(" · ") : "Nothing new"),
         ai ? row("Planned by", [plan.by, usedLine(ai.used)].filter(Boolean).join(". ")) : null, ai && plan.look ? row("The look", plan.look) : null),
+      sequenceView((plan.scenes || []).flatMap(sc => sc.shots)),
       guessed.length ? h("div", { style: { display: "grid", gap: "8px" }, role: "group", "aria-label": "Names in capitals: which are people" },
         h("p", { cls: "t-meta" }, "Names in capitals in the action. Tick the ones that are people"),
         guessed.map((g) => h("label", { cls: "ads-tick" }, h("input", { type: "checkbox", checked: g.name in ticks ? ticks[g.name] : g.person, "aria-label": `${g.name} is a person`, onchange: (e) => again(g.name, e.target.checked) }),
@@ -243,6 +245,7 @@ export function storyView(ctx, animate) {
             title: `${cloud ? cloud.name : d.local_model || "The model"} drafts each shot. Review the list before starting. During the job, check progress or stop here.`, onclick: () => directAll(ctx) })) : null,
           btn("Look and places", { icon: "image", title: "The film's look, and the words for each place and each light", onclick: () => wordsDialog(ctx) })),
           (p.text || {}).style ? null : h("span", { cls: "ads-why" }, "No look is set yet."))),
+      sequenceView(p.scenes.flatMap(sc => sc.shots.map(id => p.shots[id]))),
       p.scenes.map((sc) => [h("div", { cls: "ads-band" }, h("h3", { cls: "t-card" }, `Scene ${sc.id}`), h("span", { cls: "t-meta ellipsis" }, ctx.where(sc)),
         h("span", { cls: "t-meta count" }, seconds(sc.shots.reduce((a, sid) => a + Number(p.shots[sid].length_s || 0), 0)))),
       // what the scene is for, its turn and its colour (plan section 25, step 7b): the owner's reasons, never in a prompt

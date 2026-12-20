@@ -1,0 +1,4 @@
+interface:
+  display_name: "Film Art Director"
+  short_description: "Keep a consistent look across references and shots"
+  default_prompt: "Use $art-director to help with this request. Develop a reusable visual treatment and reference plan."

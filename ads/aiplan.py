@@ -26,6 +26,7 @@ import uuid
 
 from . import compile as CP
 from . import craft as CR
+from . import film_direction as FD
 from . import lint as LN
 from . import project as PR
 from . import recipes as RC
@@ -85,7 +86,11 @@ SCHEMA = _obj({
         "looks": {"type": "array", "items": _obj({"name": _S, "at": _S})}, "crosses_line": {"type": "boolean"},
         "facing": {"type": "array", "items": _obj({"name": _S, "facing": _S, "view": _S})},
         "paths": {"type": "array", "items": _obj({"name": _S, "path": _S})},
-        "cuts": {"type": "array", "items": _obj({"seconds": {"type": "number"}, "size": {"type": "string", "enum": list(SIZES)}, "angle": _S, "camera": _S, "subject": _S, "action": _S})},
+        "direction": _obj({"landmark": _S, "exit": _S, "check": _S,
+                           "transition": {"type": "string", "enum": list(FD.TRANSITIONS)}}),
+        "cuts": {"type": "array", "items": _obj({"seconds": _N, "size": {"type": "string", "enum": list(SIZES)},
+            "angle": _S, "camera": _S, "subject": _S, "action": _S,
+            "moments": {"type": "array", "items": _obj({"at": _N, "action": _S})}})},
         "speaker": _S, "lines": _L, "delivery": _S, "narration": _L, "sound": _S, "music": _S, "purpose": _S})}})},
 })
 SCHEMA["x_in_words"] = True  # providers.IN_WORDS: too large for Claude to enforce as an output format (refused 2026-11-19); asked for in words, read by to_plan
@@ -309,7 +314,8 @@ def request(p, text, skill=None):
         f"THE FILM'S STYLE (chosen in Story; the look, the places and the lights you write are in this medium): {medium}" if medium else "",
         ("ALREADY IN THE LIBRARY (use these names for the same place, person or thing; for one that has a description give its name, and for a place its lights, and leave its other fields empty):\n" + "\n".join(have)) if have else "",
         _said_why(p),
-        "THE SCRIPT:\n" + text, "Now answer with the JSON plan."] if x)
+        FD.plan_brief(text),
+        "THE SCRIPT:\n" + text, FD.closing_brief(text), "Now answer with the JSON plan."] if x)
     return ((skill, RULES) if skill else RULES), user, SCHEMA
 
 
@@ -705,7 +711,13 @@ def to_plan(p, ans, text, by=""):
     if in_look and not str((p.get("text") or {}).get("style") or "").strip():
         notes.append(f"The look names {', '.join(in_look[:5])}. A look goes into every picture: those parts are left out of a picture of one character or object on plain grey, "
                      "and are better moved to the words for each light and place (Story, Look and places)")
-    for si, sc in enumerate([s for s in ans["scenes"] if isinstance(s, dict)], 1):
+    marks = FD.shot_marks(text)
+    proposed = [s for s in ans["scenes"] if isinstance(s, dict)]
+    raw_count = sum(len(sc.get("shots") or []) for sc in proposed)
+    if marks and len(marks) != raw_count:
+        notes.append(f"Your shot list has {len(marks)} shots. The Director returned {raw_count}. Check the timings and joins.")
+        marks = []
+    for si, sc in enumerate(proposed, 1):
         where = place_of(sc.get("place"), sc.get("light"), f"Scene {si}")
         if where["words"]:
             place_words.setdefault(where["key"], where["words"])
@@ -718,12 +730,14 @@ def to_plan(p, ans, text, by=""):
             raw = [c for c in (sh.get("cuts") or []) if isinstance(c, dict) and _words(c.get("action"))]
             if not raw:
                 notes.append(f"{sid} came with no cut that says what happens: it was left out")
+                marks = []  # the remaining shot numbers no longer line up
                 n_shot -= 1
                 continue
             if len(raw) > ST.MAX_CUTS:
                 notes.append(f"{sid} came with {len(raw)} cuts: the first {ST.MAX_CUTS} are kept (a shot holds {ST.MAX_CUTS})")
                 raw = raw[:ST.MAX_CUTS]
             seen = [ST._title(_words(n)) for n in (sh.get("people") or []) if _words(n)]
+            mark = marks[n_shot-1] if marks else None
             cuts, at = [], 0.0
             for n_cut, c in enumerate(raw, 1):
                 lost = []
@@ -735,6 +749,8 @@ def to_plan(p, ans, text, by=""):
                     secs = ST._half(float(c.get("seconds") or 4), 2.0, 8.0)
                 except (TypeError, ValueError):
                     secs = 4.0
+                if mark and len(raw) == 1 and 2 <= mark.seconds <= 8:
+                    secs = mark.seconds
                 size = str(c.get("size") or "").upper()
                 if size not in SIZES:
                     size = "MS"
@@ -835,6 +851,14 @@ def to_plan(p, ans, text, by=""):
                               **({"facing": facing} if facing else {}), **({"views": views} if views else {}), **({"paths": paths} if paths else {}),
                               "lines": [dict({"speaker": speaker, "text": t, "delivery": delivery}, **({"off_screen": True} if off else {})) for t in said], "narration": narr,
                               "sound": _words(sh.get("sound"), 300, lost_sound), "music": _words(sh.get("music"), 300, lost_music), "join": "cut"})
+            if mark and mark.seconds != at:
+                notes.append(f"{sid} requests {mark.seconds:g} s but its cuts and dialogue use {at:g} s.")
+            previous = out_shots[-2] if len(out_shots) > 1 else None
+            if not previous and mark and mark.transition and scenes and scenes[-1]["shots"]:
+                prior = scenes[-1]
+                if prior["place"] == where["key"] and prior["light"] == where["light"].upper():
+                    previous = prior["shots"][-1]
+            FD.attach(out_shots[-1], sh, raw, previous, notes, mark)
             for what, lost in (("sound", lost_sound), ("music", lost_music)):  # a paid plan: what did not fit is said, never dropped unsaid
                 if lost:
                     notes.append(f"{sid}: its {what} was {len(_words(sh.get(what)))} characters and a plan's {what} holds 300; "
@@ -860,6 +884,7 @@ def to_plan(p, ans, text, by=""):
     all_shots = [s for sc in scenes for s in sc["shots"]]
     if not all_shots:
         raise ValueError("The AI's plan has no shot in it. Nothing was changed.")
+    FD.duration_note(text, sum(s["length_s"] for s in all_shots), notes)
     used = {u["item"] for s in all_shots for u in s["uses"]} | {i for it in items_new.values() for i in (it.get("refs_plan") or {}).get("refs", [])}
     for iid in [i for i, it in items_new.items() if i not in used and not it.get("base")]:
         notes.append(f"{items_new[iid]['name']} is described and no shot shows it: it is added to the Library all the same")

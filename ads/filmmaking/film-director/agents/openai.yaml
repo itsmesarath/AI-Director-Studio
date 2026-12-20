@@ -1,0 +1,4 @@
+interface:
+  display_name: "Film Director"
+  short_description: "Turn a brief into a timed, shootable sequence"
+  default_prompt: "Use $film-director to help with this request. Plan a short film from my brief, with transitions and checks."

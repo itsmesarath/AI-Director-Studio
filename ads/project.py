@@ -474,6 +474,8 @@ def film_order(p):
 SHOT_SIZES = ("EWS", "WS", "MWS", "MS", "MCU", "CU", "ECU")
 SHOT_S = (3.0, 15.0)
 SHOT_CUTS = 3
+DIRECTION_KEYS = ("landmark", "exit", "check")
+DIRECTION_CHARS = 240
 MOMENTS_PER_CUT = 8  # timed beats inside one camera cut: H3 keeps one continuous shot and does each at its time
 SOUND_CHARS = 400  # a shot's Sound and Music each hold this many characters; more is refused, never cut (Phase 2, step 1)
 # A cut's Camera holds one move with its speed, where it starts and where it stops (plan section 25, step 5a: it held 120,
@@ -563,6 +565,20 @@ def edit_shot(p, shot_id, fields):
         new["opens"] = clean(fields["opens"], 300)
     if "purpose" in fields:  # why the shot is in the film (step 7b): the owner's, never compiled; an older page sends none and it stays
         new["purpose"] = _why("purpose", fields["purpose"])
+    if "direction" in fields:
+        direction = fields["direction"]
+        if not isinstance(direction, dict) or set(direction).difference(DIRECTION_KEYS):
+            raise ValueError("Direction notes can describe the landmark, exit and visual check.")
+        clean_notes = dict(sh.get("direction") or {})
+        for key, value in direction.items():
+            if not isinstance(value, str) or len(value) > DIRECTION_CHARS:
+                raise ValueError(f"The {key} note must be text of at most {DIRECTION_CHARS} characters.")
+            words = " ".join(value.split())
+            if words:
+                clean_notes[key] = words
+            else:
+                clean_notes.pop(key, None)
+        new["direction"] = clean_notes
     for k in ("title", "sound", "music"):
         if k in fields:
             n = len(" ".join(str(fields[k] or "").split()))
@@ -651,6 +667,8 @@ def edit_shot(p, shot_id, fields):
         sh["cuts"][-1]["end"] = length
     cont = _continuity_fields(p, sh, fields)  # checked before anything is written, like the rest
     sh.update(new)
+    if "direction" in new and not new["direction"]:
+        sh.pop("direction", None)
     if "opens" in new and not new["opens"]:
         sh.pop("opens", None)  # emptied: the still is described by the first cut's action again
     if "purpose" in new and not new["purpose"]:

@@ -143,7 +143,7 @@ class Center:
             if free<size+512*1024**2:
                 raise ValueError("Free more disk space before downloading this package.")
             card=dict(key=key,title=PACKS[key]["title"],size=size,free=free,destination=str(root),
-                      files=[x["dest"] for x in missing],gated=key=="ideogram",
+                      files=[x["dest"] for x in missing],gated=key in ("ideogram","ltx25"),
                       sources=sorted({source(key,x["repo"]) for x in missing}))
         else:
             raise ValueError("Unknown package.")
@@ -250,7 +250,7 @@ class Center:
                 dest.parent.mkdir(parents=True,exist_ok=True)
                 url=source(key,x["repo"])+("/releases/download/" if key in ("upscale","kokoro") else "/resolve/")+x["revision"]+"/"+x["path"]
                 headers={}
-                if key=="ideogram":
+                if key in ("ideogram","ltx25"):
                     token=access or os.environ.get("HF_TOKEN")
                     if not token:
                         raise ValueError("Accept the model terms on Hugging Face and enter your read token.")

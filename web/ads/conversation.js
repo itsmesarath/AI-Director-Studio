@@ -203,6 +203,7 @@ export function askDirector(ctx,linked,open){
     const pane=box("art-board ads-scroll",box("dc-row",
       btn(fresh?"Make a film from scratch":"Compare three looks",{main:true,onclick:visit(()=>develop())}),
       btn("Character Identity",{onclick:visit(()=>characterIdentity(ctx))}),
+      btn("Video profiles",{onclick:visit(()=>submit("List video profiles"))}),
       !fresh?btn("Art direction",{onclick:visit(()=>artDirection(ctx,"",()=>modal.remove()))}):null,
       !fresh?btn("Creative supervision",{onclick:visit(()=>go("creativeReview"))}):null,
       !fresh?btn("Coastal motion",{onclick:visit(()=>prompt("Render "+p.scenes.flatMap(sc=>sc.shots)[0]+" with Tidelands 3D"))}):null,
@@ -319,6 +320,15 @@ export function askDirector(ctx,linked,open){
     if(r.applied)return hint("Brief copied to Story. You can edit it there.");
     if(r.work?.status==="running"&&r.created===stamp.created)return workCard(ctx,stamp,r.work,here);
     if(!same(r))return hint("Film updated. Ask again for the current version.");
+    if(r.video_profiles?.length){
+      const ids=p.scenes.flatMap(sc=>sc.shots).slice(0,4);
+      const starter=name=>"Draft a video prompt for "+name+
+        (ids.length ? " using "+(name==="LTX-2.5" ? ids.join(", ") : ids[0]) : "")+". ";
+      return box("dc-row",r.video_profiles.map(name=>btn(name,{onclick:()=>{
+        const previous=r.video_profiles.map(starter).find(prefix=>input.value.startsWith(prefix));
+        prompt(starter(name)+input.value.slice(previous?.length||0));
+      }})));
+    }
     if(r.film_key)return box("dc-work",hint("Uses the current plan and output settings. This can run for hours. Automatic approvals and export are enabled."),
       box("dc-row",btn("Start autonomous production",{main:true,onclick:()=>run("start",{film_key:r.film_key,confirm:"START_AGENT_FILM"})}),
         btn("Adjust settings",{onclick:()=>go("produce",null,{director:true})})));
@@ -486,7 +496,7 @@ export function askDirector(ctx,linked,open){
     }
     state.turns.forEach((r,i)=>{
       const last=i===state.turns.length-1;
-      list.append(box("dc-user",r.message),box("dc-reply",tag(r.action==="inspect"?"Visual review":r.action==="agent"?"Director · "+r.tool.replaceAll("_"," "):"Director"),
+      list.append(box("dc-user",r.message),box("dc-reply",tag(r.video_profile|| (r.action==="inspect"?"Visual review":r.action==="agent"?"Director · "+r.tool.replaceAll("_"," "):"Director")),
         r.action==="inspect"||r.critic?evidenceStrip(r,previews.get(r)):null,h("p",{},r.reply),
         r.routes?.length?hint([...new Set(r.routes.map(x=>x.model+" · "+x.reason+(x.seconds?" · "+x.seconds+" s":"")))].join(" / ")):null,
         r.records?.length?h("details",{cls:"dc-work"},h("summary",{},"From the film plan"),

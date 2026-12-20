@@ -27,6 +27,7 @@ from . import visual_refs as VR
 from . import image_direction
 from . import budget as BG
 from . import clipgraph as CG
+from . import ltx, ltx_graph as LG
 from . import compile as CP
 from . import continuity as CT
 from . import detail as DT
@@ -559,7 +560,7 @@ def collect_layout(root, p, run, files):
 
 
 # ---------------------------------------------------------------- the clip
-def clip_dry_run(root, name, runner, shot_id, quality=None, seed=None):
+def clip_dry_run(root, name, runner, shot_id, quality=None, seed=None, count=1):
     """Everything the clip's run card shows. Never queues. `seed` is the seed the run would be asked for, when one is.
     A shot set to start from reference pictures (LK.from_refs) gets the reference clip's card: its pictures in order
     (`refs`), the runner's ref_profiles, and the engine id h3_ref_<quality>. A shot set to open on its still with
@@ -577,6 +578,12 @@ def clip_dry_run(root, name, runner, shot_id, quality=None, seed=None):
     refs_on = LK.from_refs(p, shot_id) or framed
     ref_profiles = runner.ref_profiles() if hasattr(runner, "ref_profiles") else {}
     offered = runner.clip_profiles() if hasattr(runner, "clip_profiles") else {}
+    if not quality and LG.DEFAULT in offered:
+        quality = LG.DEFAULT
+    if quality in (LG.DEFAULT, LG.HD) and quality in offered:
+        return ltx.card(root, p, shot_id, runner, offered, quality, count, seed)
+    if str(count) != "1":
+        raise ValueError("Select LTX-2.5 to generate several shots in one pass.")
     carry = CUT.carry_plan(p, shot_id)
     if not refs_on and not carry and not LK.carries(p,shot_id) and not carried_on(p,shot_id):
         source=_approved_still(p,shot_id)
@@ -805,7 +812,7 @@ def clip_preview(root, name, runner, shot_id, fields):
     now = forces(root, name, runner, p, shot_id, ticks=was["still_ticks"], engines=engines, saved=was)
     cp = _clip_built(p, shot_id)
     f = now["clip"]
-    return {"text": f["text"], "built": cp["text"], "in_force": f, "still": now["still_view"],
+    return {"ltx_prompt": ltx.prompt(p, [shot_id]), "text": f["text"], "built": cp["text"], "in_force": f, "still": now["still_view"],
             "mode": cp["mode"], "form": cp.get("form"), "seconds": cp["seconds"], "cut_marks": cp.get("cut_marks") or [], "warnings": cp.get("warnings") or [],
             "reads_opening": _reads_opening(p, shot_id, cp["text"]), "still_needed": LK.still_needed(p, shot_id),
             "checks": checks_of(p, shot_id, f), "labels": [w for w, _ in SC.labelled_fields(p, shot_id)],
@@ -1502,11 +1509,15 @@ def _clip_job(root, name, runner, body, start=False):
     """The job of one clip, for its check or its start. A clip that opens on the last frame of the shot before has that
     frame cut out here: at the check into the work folder, at the start (after the confirm word) into the project's
     media, where the take records it."""
-    d = clip_dry_run(root, name, runner, body["id"], quality=body.get("quality"), seed=body.get("seed"))
+    d = clip_dry_run(root, name, runner, body["id"], quality=body.get("quality"), seed=body.get("seed"), count=body.get("count",1))
     if d["blocked"]:
         raise ValueError(d["blocked"])
     if start or body.get("_queue_check"):
         PD.guard(d,body)
+    if d.get("segments"):
+        return ltx.job(root, name, runner, body, d, start)
+    if body.get("sequence_key") or body.get("ltx_prompt"):
+        raise ValueError("The clip model changed. Reopen the clip card.")
     held_to_card(body, d["prompt"]["text"], d.get("accepted"))  # before a frame is cut out or anything is queued
     prof, cp = d["profile"], d["prompt"]
     output = prof.get("hd") or prof

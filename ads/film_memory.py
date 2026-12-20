@@ -2,6 +2,7 @@
 import json
 import re
 from . import project as P, sequence as SQ, continuity, performance, visual_memory as VM
+from . import film_direction
 
 LIMIT=240
 
@@ -202,6 +203,9 @@ def context(p,sid):
     """Compact plan for the Director. Keep neighboring events outside the current opening."""
     r=shot(p,sid)
     out={k:r[k] for k in ("id","scene_title","transition","turn","links","emotion","decisions","corrections") if r[k]}
+    handoff=film_direction.handoff(p,sid)
+    if handoff:
+        out["planned_direction"]=handoff
     out["people"]=[_short(x["name"],55)+(" · "+str(x["height"])+" cm" if x["height"] else "")+
                    (" · frame "+x["side"] if x["side"] else "")+(" · enters later" if not x["opening"] else "")+
                    (" · "+x["traits"] if x["traits"] else "") for x in r["cast"][:5]]

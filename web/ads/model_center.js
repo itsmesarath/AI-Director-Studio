@@ -82,7 +82,7 @@ export function modelCenter(ctx,local,changed){
     if(job.state==="running")return status(job);
     const input=h("input",{type:"text",placeholder:"model:tag",maxLength:128,spellcheck:false,"aria-label":"Ollama model tag"});
     const groups=[
-      ["Film rendering",["ideogram","pi","upscale","h3","h3_image"]],
+      ["Film rendering",["ltx25","ideogram","pi","upscale","h3","h3_image"]],
       ["Visual continuity",["grounding","owl","sam","dino","depth","da3"]]
     ];
     const ollama=ai||local;
@@ -103,7 +103,8 @@ export function modelCenter(ctx,local,changed){
           info("Enter a local chat and vision tag from the ",link("https://ollama.com/library","Ollama library"),". Use an explicit tag such as :latest. New models are available for manual selection."),
           box("ads-prow",field("Model tag",input),btn("Review model",{disabled:!ollama.reachable,onclick:()=>review("ollama",input.value.trim())})))),
       ...groups.map(([title,keys],i)=>box("ads-prov",h("strong",{cls:"t-section"},title),
-        i===0?info("Engine checks · Ideogram ",ide?.ready?"online":ide?.why||"unavailable",
+        i===0?info("LTX-2.5 · ", engines.clips?.ltx25?.missing?.join(", ") || (engines.clips?.ltx25?"default video workflow detected":"workflow unavailable"),
+          " · Ideogram ",ide?.ready?"online":ide?.why||"unavailable",
           " · pi-H3 ",pi?.ready&&pi.qualities.length?"profiles detected":pi?.missing?.join(", ")||"missing adapter or nodes"):
           info(i===1?"Optional models for visual checks and Set Studio. Depth Anything estimates distances within an approved location.":"Speech is optional. Music, ambience and effects work without voices."),
         keys.map(k=>packs.find(x=>x.key===k)).filter(Boolean).map(x=>row(x.title,

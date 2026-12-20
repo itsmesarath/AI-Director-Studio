@@ -1,0 +1,4 @@
+interface:
+  display_name: "Film Verifier"
+  short_description: "Verify film timing, joins and visible outcomes"
+  default_prompt: "Use $film-verifier to help with this request. Audit this film against its brief and identify evidence gaps."
